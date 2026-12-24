@@ -1,0 +1,3 @@
+664 project modules. The main proof reaches 16029 declarations from 656 modules.
+Rechecking 19269 declarations with Lean.Kernel.Environment.addDeclCore
+Kernel replay passed for WM.weighted_bipartite_matching_full. Axioms #[propext, Classical.choice, Quot.sound]

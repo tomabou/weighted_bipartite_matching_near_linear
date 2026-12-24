@@ -1,0 +1,187 @@
+WM.BinaryNear.binaryProgram (t : WM.Near.Plan) : WM.Machine.Cmd ℝ (WM.Near.both (WM.BinaryNear.choose t))
+WM.BinaryNear.binary_costs (q : ℕ) (t : WM.BinaryNear.Trial) (z : WM.BinaryNear.Split) (e : WM.Edge ℝ) :
+  e ∈ WM.BinaryNear.prices q t z → WM.wt e = 0 ∨ WM.wt e = 1
+WM.BinaryNear.P.certified (t : WM.Near.Plan) {L : ℕ} (h : WM.Near.test t L = true) :
+  WM.BinaryNear.Certified L (WM.BinaryNear.P.reduceAt t) (WM.Near.normal t)
+WM.BinaryNear.merge_spec {q L : ℕ} {z : WM.BinaryNear.Split} (hg : WM.BinaryNear.Good L q (WM.BinaryNear.all z))
+  (hf : WM.BinaryNear.Free z.1) (hw : ∀ t ∈ WM.BinaryNear.tests (WM.BinaryNear.bound L), WM.BinaryNear.Witness q t z) :
+  have y := WM.BinaryNear.merge (L + 1) z;
+  List.Perm (WM.BinaryNear.all z) (WM.BinaryNear.all y) ∧
+    WM.BinaryNear.Free y.1 ∧ 4 * List.length y.2 ≤ 3 * List.length z.2
+WM.BinaryNear.thin_spec {L q : ℕ} {l : WM.Near.EList} {f : WM.BinaryNear.Fixed} {a : WM.Machine.Code ℝ f} {cost : ℕ → ℕ}
+  (hc : WM.BinaryNear.Certified L a cost) (h : WM.BinaryNear.Good L q l) :
+  WM.BinaryNear.Good L q (WM.BinaryNear.thin f L q l) ∧
+    WM.BinaryNear.Free (WM.BinaryNear.thin f L q l) ∧ WM.BinaryNear.thin f L q l ⊆ l
+WM.BinaryNear.correct {f : WM.BinaryNear.Fixed} {a : WM.Machine.Code ℝ f} {cost : ℕ → ℕ} {G : WM.Instance ℝ}
+  (hc : WM.BinaryNear.Certified (WM.Near.level G.input) a cost) (hs : WM.Simple G) (hp : ∃ m, WM.Perfect G m) :
+  WM.Cheapest G (WM.BinaryNear.solve f G.input)
+WM.BinaryNear.P.solve_time {f : WM.BinaryNear.Fixed} {a : WM.Machine.Code ℝ f} {c : ℕ → ℕ} {G : WM.Instance ℝ}
+  (hc : WM.BinaryNear.Certified (WM.Near.level G.input) a c) (hs : WM.Simple G) (hp : ∃ m, WM.Perfect G m) :
+  (WM.BinaryNear.P.solve a).time G.input ≤ WM.BinaryNear.price (WM.Near.level G.input) (c (WM.Near.level G.input))
+WM.BinaryNear.P.optimal (t : WM.Near.Plan) {G : WM.Instance ℝ} (hs : WM.Simple G) (hp : ∃ m, WM.Perfect G m) :
+  WM.Cheapest G (WM.BinaryNear.choose t G.input) ∧
+    (WM.BinaryNear.P.choose t).time G.input ≤ WM.BinaryNear.bill t (WM.Near.level G.input)
+WM.BinaryNear.program_spec (t : WM.Near.Plan) :
+  ∃ C,
+    ∀ (G : WM.Instance ℝ) (s : WM.Near.Memory),
+      (∀ (u : WM.Near.Memory),
+          (WM.BinaryNear.binaryProgram t).observe G.input u = (WM.BinaryNear.binaryProgram t).observe G.input s) ∧
+        WM.CorrectAnswers G ((WM.BinaryNear.binaryProgram t).observe G.input s).val ∧
+          WM.Near.Cost t.p C G.m ((WM.BinaryNear.binaryProgram t).observe G.input s).time
+WM.BinaryNear.certified (t : WM.Near.Plan) :
+  WM.Bits.SafeM (WM.BinaryNear.binaryProgram t) WM.Bits.Grade.bot WM.Bits.Interfaces.finalGrade
+WM.BinaryNear.intermediate {t : WM.Near.Plan} {C : ℕ} (H : WM.Instance ℚ) {s : WM.Near.Memory}
+  (hi : WM.Bits.ok (WM.Bits.initial H) WM.Bits.Grade.bot s)
+  (ht : WM.Near.Cost t.p C (WM.Bits.embed H).m ((WM.BinaryNear.binaryProgram t).observe (WM.Bits.embed H).input s).time)
+  (x : ℝ) :
+  x ∈ (WM.BinaryNear.binaryProgram t).trace (WM.Bits.embed H).input s →
+    WM.Bits.Encoded (WM.Near.exponent C (WM.Bits.inputBits H)) x
+WM.BinaryNear.traces (t : WM.Near.Plan) (G : WM.Instance ℝ) (u v : WM.Near.Memory) :
+  (WM.BinaryNear.binaryProgram t).trace G.input u = (WM.BinaryNear.binaryProgram t).trace G.input v
+WM.Near.reduced_bits {x : ℝ} {b : ℕ} (h : WM.Bits.Encoded b x) :
+  ∃ q, ↑q = x ∧ 1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den ≤ 2 * b + 3
+WM.BinaryNear.for_plan (t : WM.Near.Plan) :
+  ∃ C,
+    0 < C ∧
+      ∀ (ε : ℝ),
+        1 ≤ ↑(4 * t.k) * ε →
+          ∀ (G : WM.Instance ℝ),
+            ∃! r,
+              (∀ (s : WM.Near.Memory), (WM.BinaryNear.binaryProgram t).observe G.input s = r) ∧
+                (r.val.1 = none ↔ ¬∃ M, WM.Perfect G M) ∧
+                  (∀ (M : WM.Edges ℝ),
+                      r.val.1 = some M →
+                        WM.Perfect G M ∧ ∀ (P : WM.Edges ℝ), WM.Perfect G P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+                    WM.Matching G.edges r.val.2 ∧
+                      (∀ (P : WM.Edges ℝ), WM.Matching G.edges P → WM.total WM.wt P ≤ WM.total WM.wt r.val.2) ∧
+                        ↑r.time ≤ ↑C * (1 + ↑G.m ^ (1 + ε)) ∧
+                          (∀ (s u : WM.Near.Memory),
+                              (WM.BinaryNear.binaryProgram t).trace G.input s =
+                                (WM.BinaryNear.binaryProgram t).trace G.input u) ∧
+                            (∀ (s : WM.Near.Memory),
+                                ((WM.BinaryNear.binaryProgram t).trace G.input s).length ≤ 3 * r.time) ∧
+                              ∀ (H : WM.Instance ℚ),
+                                G = WM.Bits.embed H →
+                                  ∀ (s : WM.Near.Memory),
+                                    ∀ x ∈ (WM.BinaryNear.binaryProgram t).trace G.input s,
+                                      ∃ q,
+                                        ↑q = x ∧
+                                          1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den ≤
+                                            2 * WM.Near.exponent C (WM.Bits.inputBits H) + 3
+WM.weighted_bipartite_matching_binary_isolation (ε : ℝ) :
+  0 < ε →
+    ∃ C,
+      0 < C ∧
+        ∃ f p,
+          ∀ (G : WM.Instance ℝ),
+            ∃! r,
+              (∀ (s : WM.Near.Memory), p.observe G.input s = r) ∧
+                (r.val.1 = none ↔ ¬∃ M, WM.Perfect G M) ∧
+                  (∀ (M : WM.Edges ℝ),
+                      r.val.1 = some M →
+                        WM.Perfect G M ∧ ∀ (P : WM.Edges ℝ), WM.Perfect G P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+                    WM.Matching G.edges r.val.2 ∧
+                      (∀ (P : WM.Edges ℝ), WM.Matching G.edges P → WM.total WM.wt P ≤ WM.total WM.wt r.val.2) ∧
+                        ↑r.time ≤ ↑C * (1 + ↑G.m ^ (1 + ε)) ∧
+                          (∀ (s u : WM.Near.Memory), p.trace G.input s = p.trace G.input u) ∧
+                            (∀ (s : WM.Near.Memory), (p.trace G.input s).length ≤ 3 * r.time) ∧
+                              ∀ (H : WM.Instance ℚ),
+                                G = WM.Bits.embed H →
+                                  ∀ (s : WM.Near.Memory),
+                                    ∀ x ∈ p.trace G.input s,
+                                      ∃ q,
+                                        ↑q = x ∧
+                                          1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den ≤
+                                            2 * WM.Near.exponent C (WM.Bits.inputBits H) + 3
+WM.BinaryNear.rational_answers {H : WM.Instance ℚ} {a : WM.Answers ℝ} (h : WM.CorrectAnswers (WM.Bits.embed H) a) :
+  ∃ b, WM.BinaryNear.liftAnswers b = a ∧ WM.CorrectAnswers H b
+WM.BinaryNear.trace_bits (t : WM.Near.Plan) (H : WM.Instance ℚ) :
+  have p := WM.BinaryNear.binaryProgram t;
+  have T := (p.observe (WM.Bits.embed H).input WM.Near.blank).time;
+  have X := max (WM.Bits.inputBits H + 1) T;
+  ∃ Z,
+    (∀ (s : WM.Near.Memory), p.trace (WM.Bits.embed H).input s = List.map (fun q => ↑q) Z) ∧
+      Z.length ≤ 3 * T ∧
+        (∀ q ∈ Z, WM.BinaryNear.bitLength q ≤ (4 * 4 ^ 9 + 3) * X ^ 9) ∧
+          (List.map WM.BinaryNear.bitLength Z).sum ≤ 3 * (4 * 4 ^ 9 + 3) * X ^ 10
+WM.BinaryNear.lift_power {T A p m B a : ℕ} (ht : WM.Near.Cost p A m T) (hp : 0 < p) (hm : m ≤ B) (ha : a ≤ p) :
+  max (B + 1) T ^ a ≤ (A + 1) ^ a * (B + 1) ^ (a + 1)
+WM.BinaryNear.sharper_for_plan (t : WM.Near.Plan) (hk : 3 ≤ t.k) :
+  ∃ C,
+    0 < C ∧
+      ∀ (ε : ℝ),
+        1 ≤ ↑(4 * t.k) * ε →
+          ∀ (G : WM.Instance ℝ),
+            ∃! r,
+              (∀ (s : WM.Near.Memory), (WM.BinaryNear.binaryProgram t).observe G.input s = r) ∧
+                WM.CorrectAnswers G r.val ∧
+                  ↑r.time ≤ ↑C * (1 + ↑G.m ^ (1 + ε)) ∧
+                    (∀ (s u : WM.Near.Memory),
+                        (WM.BinaryNear.binaryProgram t).trace G.input s =
+                          (WM.BinaryNear.binaryProgram t).trace G.input u) ∧
+                      (∀ (s : WM.Near.Memory), ((WM.BinaryNear.binaryProgram t).trace G.input s).length ≤ 3 * r.time) ∧
+                        ∀ (H : WM.Instance ℚ),
+                          G = WM.Bits.embed H →
+                            ∃ b Z,
+                              WM.BinaryNear.liftAnswers b = r.val ∧
+                                WM.CorrectAnswers H b ∧
+                                  (∀ (s : WM.Near.Memory),
+                                      (WM.BinaryNear.binaryProgram t).trace G.input s = List.map (fun q => ↑q) Z) ∧
+                                    Z.length ≤ 3 * r.time ∧
+                                      (∀ q ∈ Z, WM.BinaryNear.bitLength q ≤ C * (WM.Bits.inputBits H + 1) ^ 10) ∧
+                                        (List.map WM.BinaryNear.bitLength Z).sum ≤ C * (WM.Bits.inputBits H + 1) ^ 11
+WM.weighted_bipartite_matching_strong (ε : ℝ) :
+  0 < ε →
+    ∃ t C,
+      3 ≤ t.k ∧
+        0 < C ∧
+          ∀ (G : WM.Instance ℝ),
+            ∃! r,
+              (∀ (s : WM.Near.Memory), (WM.BinaryNear.binaryProgram t).observe G.input s = r) ∧
+                (r.val.1 = none ↔ ¬∃ M, WM.Perfect G M) ∧
+                  (∀ (M : WM.Edges ℝ),
+                      r.val.1 = some M →
+                        WM.Perfect G M ∧ ∀ (P : WM.Edges ℝ), WM.Perfect G P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+                    WM.Matching G.edges r.val.2 ∧
+                      (∀ (P : WM.Edges ℝ), WM.Matching G.edges P → WM.total WM.wt P ≤ WM.total WM.wt r.val.2) ∧
+                        ↑r.time ≤ ↑C * (1 + ↑G.m ^ (1 + ε)) ∧
+                          (∀ (s u : WM.Near.Memory),
+                              (WM.BinaryNear.binaryProgram t).trace G.input s =
+                                (WM.BinaryNear.binaryProgram t).trace G.input u) ∧
+                            (∀ (s : WM.Near.Memory),
+                                ((WM.BinaryNear.binaryProgram t).trace G.input s).length ≤ 3 * r.time) ∧
+                              ∀ (H : WM.Instance ℚ),
+                                G = WM.Bits.embed H →
+                                  ∃ b Z,
+                                    WM.BinaryNear.liftAnswers b = r.val ∧
+                                      WM.CorrectAnswers H b ∧
+                                        (∀ (s : WM.Near.Memory),
+                                            (WM.BinaryNear.binaryProgram t).trace G.input s =
+                                              List.map (fun q => ↑q) Z) ∧
+                                          Z.length ≤ 3 * r.time ∧
+                                            (∀ q ∈ Z,
+                                                1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den ≤
+                                                  C * (WM.Bits.inputBits H + 1) ^ 10) ∧
+                                              (List.map WM.BinaryNear.bitLength Z).sum ≤
+                                                C * (WM.Bits.inputBits H + 1) ^ 11
+def WM.BinaryNear.bitLength : ℚ → ℕ :=
+fun q => 1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den
+def WM.BinaryNear.liftAnswers : WM.Answers ℚ → WM.Answers ℝ :=
+fun a => (Option.map (List.map WM.Bits.embedEdge) a.1, List.map WM.Bits.embedEdge a.2)
+def WM.Near.exponent : ℕ → ℕ → ℕ :=
+fun C B => 2 * (2 * (B + C * (B + 1) ^ 2 + 1)) ^ 9
+def WM.Bits.Encoded : ℕ → ℝ → Prop :=
+fun b x => ∃ a d, 0 < d ∧ a.natAbs ≤ 2 ^ b ∧ d ≤ 2 ^ b ∧ x * ↑d = ↑a
+'WM.BinaryNear.binary_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.for_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.program_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.Near.reduced_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.weighted_bipartite_matching_binary_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.rational_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.trace_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.lift_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.BinaryNear.sharper_for_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.weighted_bipartite_matching_strong' depends on axioms: [propext, Classical.choice, Quot.sound]

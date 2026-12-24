@@ -1,0 +1,19 @@
+✔ [2272/2479] Built BinaryNear.Sparse (6.4s)
+✔ [2274/2479] Built BinaryNear.Union (3.3s)
+✔ [2306/2503] Built BinaryNear.Buckets (4.7s)
+ℹ [2530/2610] Replayed Near.Grades
+info: Near/Grades.lean:49:0: WM.Bits.Interfaces.ForestZero: 188 nodes, 5 procedures, 5 inference steps
+info: Near/Grades.lean:49:0: WM.Bits.Interfaces.ForestSucc: 1128 nodes, 10 procedures, 5 inference steps
+ℹ [2580/2610] Replayed Near.StageGrades
+info: Near/StageGrades.lean:87:0: WM.Bits.Interfaces.StageZero: 1550 nodes, 58 procedures, 319 inference steps
+info: Near/StageGrades.lean:87:0: WM.Bits.Interfaces.StageSucc: 25504 nodes, 905 procedures, 7203 inference steps
+✔ [2581/2610] Built Near.Test (8.7s)
+✔ [2586/2610] Built BinaryNear.Tight (5.6s)
+✔ [2591/2610] Built BinaryNear.Model (6.8s)
+✔ [2595/2610] Built BinaryNear.Merge (7.1s)
+ℹ [2603/2610] Replayed BinaryNear.Certified
+info: BinaryNear/Certified.lean:21:0: WM.Bits.Interfaces.BinaryWhole: 7686 nodes, 278 procedures, 1327 inference steps
+ℹ [2604/2610] Replayed Near.Certified
+info: Near/Certified.lean:20:0: WM.Bits.Interfaces.Whole: 7320 nodes, 254 procedures, 1654 inference steps
+✔ [2608/2610] Built BinaryNear.Main (14s)
+Build completed successfully (2610 jobs).

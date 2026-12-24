@@ -1,0 +1,1 @@
+'BySupport.both_scales' depends on axioms: [propext, Classical.choice, Quot.sound]

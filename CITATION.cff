@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript and record the revision of the proof that you checked."
+title: "Weighted bipartite matching by binary isolation in Lean 4"
+type: software
+authors:
+  - family-names: Matoya
+    given-names: Kazuki
+repository-code: "https://github.com/tomabou/weighted_bipartite_matching_near_linear"
+keywords:
+  - weighted bipartite matching
+  - assignment problem
+  - deterministic isolation
+  - strongly polynomial algorithms
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: "Strongly Polynomial Weighted Bipartite Matching in O_epsilon(m^(1+epsilon)) Operations by Binary Isolation"
+  authors:
+    - family-names: Matoya
+      given-names: Kazuki

@@ -1,0 +1,8 @@
+Independent checks of binary isolation on small feasible graphs passed.
+weighted graphs = 262420
+feasible weighted graphs = 237313
+reductions = 439353
+graphs with unused tight edges = 399579
+isolation inputs = 14003
+feasible splits with forest = 13988
+deleted core edges = 1176

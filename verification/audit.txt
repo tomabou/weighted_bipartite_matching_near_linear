@@ -1,0 +1,51 @@
+WM.weighted_bipartite_matching :
+  ∃ C,
+    0 < C ∧
+      ∃ f p,
+        ∀ (G : WM.Instance ℝ),
+          ∃! r,
+            (∀ (s : WM.Work), p.observe G.input s = r) ∧
+              (r.val.1 = none ↔ ¬∃ M, WM.Perfect G M) ∧
+                (∀ (M : WM.Edges ℝ),
+                    r.val.1 = some M →
+                      WM.Perfect G M ∧ ∀ (P : WM.Edges ℝ), WM.Perfect G P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+                  WM.Matching G.edges r.val.2 ∧
+                    (∀ (P : WM.Edges ℝ), WM.Matching G.edges P → WM.total WM.wt P ≤ WM.total WM.wt r.val.2) ∧
+                      r.time ≤ C * (1 + G.m * G.n.sqrt)
+'WM.weighted_bipartite_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.program_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.scratch_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.real_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+WM.weighted_bipartite_matching_full :
+  ∃ C,
+    0 < C ∧
+      ∃ f p,
+        ∀ (G : WM.Instance ℝ),
+          ∃! r,
+            (∀ (s : WM.Work), p.observe G.input s = r) ∧
+              (r.val.1 = none ↔ ¬∃ M, WM.Perfect G M) ∧
+                (∀ (M : WM.Edges ℝ),
+                    r.val.1 = some M →
+                      WM.Perfect G M ∧ ∀ (P : WM.Edges ℝ), WM.Perfect G P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+                  WM.Matching G.edges r.val.2 ∧
+                    (∀ (P : WM.Edges ℝ), WM.Matching G.edges P → WM.total WM.wt P ≤ WM.total WM.wt r.val.2) ∧
+                      r.time ≤ C * (1 + G.m * G.n.sqrt) ∧
+                        (∀ (s : WM.Work), (p.trace G.input s).length ≤ 3 * r.time) ∧
+                          ∀ (H : WM.Instance ℚ),
+                            G = WM.Bits.embed H →
+                              ∀ x ∈ p.trace G.input WM.Bits.blank,
+                                WM.Bits.Encoded (WM.Bits.exponent C (WM.Bits.inputBits H)) x
+'WM.weighted_bipartite_matching_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.Bits.intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.Bits.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+WM.Adjacency.adjacency_lists :
+  ∃ C,
+    0 < C ∧
+      ∀ (a : WM.Adjacency.Rows) (G : WM.Instance ℝ),
+        WM.Adjacency.Presents a G →
+          ∃! r,
+            (∀ (s : WM.Work), WM.Adjacency.solve.observe a s = r) ∧
+              WM.CorrectAnswers G r.val ∧ r.time ≤ C * (1 + G.n + G.m * G.n.sqrt)
+'WM.Adjacency.adjacency_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WM.Machine.Cmd.trace_length' depends on axioms: [propext, Classical.choice, Quot.sound]

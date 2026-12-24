@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.lean text eol=lf
+*.sh text eol=lf
+*.tex text eol=lf
+*.pdf binary
+ProofIndex.html linguist-generated=true
+verification/*.tsv linguist-generated=true
+verification/*.txt linguist-generated=true
+*SHA256SUMS linguist-generated=true
+NearProofIndex.html linguist-generated=true
+verification/near/*.txt linguist-generated=true
+verification/near/*.tsv linguist-generated=true

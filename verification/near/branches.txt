@@ -1,0 +1,3 @@
+'Branches.filtering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branches.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branches.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]

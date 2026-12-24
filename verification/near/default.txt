@@ -1,0 +1,14 @@
+ℹ [2589/2620] Replayed Near.Grades
+info: Near/Grades.lean:49:0: WM.Bits.Interfaces.ForestZero: 188 nodes, 5 procedures, 5 inference steps
+info: Near/Grades.lean:49:0: WM.Bits.Interfaces.ForestSucc: 1128 nodes, 10 procedures, 5 inference steps
+ℹ [2590/2620] Replayed Near.StageGrades
+info: Near/StageGrades.lean:87:0: WM.Bits.Interfaces.StageZero: 1550 nodes, 58 procedures, 319 inference steps
+info: Near/StageGrades.lean:87:0: WM.Bits.Interfaces.StageSucc: 25504 nodes, 905 procedures, 7203 inference steps
+ℹ [2598/2620] Replayed Near.Certified
+info: Near/Certified.lean:20:0: WM.Bits.Interfaces.Whole: 7320 nodes, 254 procedures, 1654 inference steps
+ℹ [2613/2620] Replayed BinaryNear.Certified
+info: BinaryNear/Certified.lean:21:0: WM.Bits.Interfaces.BinaryWhole: 7686 nodes, 278 procedures, 1327 inference steps
+✔ [2617/2620] Built BitBound.Certified (218s)
+✔ [2618/2620] Built BitBound.Main (6.5s)
+✔ [2619/2620] Built BitBound (6.1s)
+Build completed successfully (2620 jobs).
