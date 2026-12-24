@@ -1,0 +1,105 @@
+\section{The program model and the filter}\label{sec:model}
+
+\subsection{Data and charges}
+
+An instance is \((n_L,n_R,E)\), where \(E\) is a list of records
+\((i,u,v,c)\). The natural numbers \(i\) are distinct, and the endpoints
+are integers \(0\le u<n_L\), \(0\le v<n_R\). The identifiers need not
+be consecutive. A matching is a list of input records with no repeated
+endpoint on either side. A perfect matching covers both sides.
+We ignore order in comparisons between solutions. The well-formedness
+conditions are input promises. No witness of feasibility is supplied.
+
+We use the costed language of~\cite{Matoya}. Evaluating a finite
+expression on an input and a store gives a value, a final store and
+a charge. Scalars are Booleans, natural indices and real weights.
+Constants zero and one, a scalar comparison, a Boolean operation,
+addition, subtraction and multiplication each cost one. A quotient
+costs two including a zero test, and returns zero for a zero divisor.
+Index subtraction truncates at zero and the quotient of indices rounds
+down. There is no conversion that reads the digits of a real.
+A fixed-arity constructor or projection handles references in constant
+time. Opening a list cell or a binary tree node reveals only its immediate
+fields.
+
+\begin{center}\small
+\begin{tabularx}{.98\linewidth}{@{}lX@{}}
+\toprule
+Expression & Charge including control and reference operations\\
+\midrule
+Pure pair or branch & One, plus the two components or the test and the selected arm.\\
+Pure scan & Six per cell plus its body, and one for the empty tail.\\
+Pure bounded loop & Six per executed step plus its body, and two if fuel runs out.\\
+Stateful sequence & Three beyond the two calls, or four if the original input is passed on.\\
+Indexed read or write & Two or five in total, respectively.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Loop bounds and initial accumulators are evaluated and charged.
+For example, a fixed power \(x^a\) by repeated multiplication takes
+\(4a+1\) operations in the corresponding expression. Arrays allow
+one current value at one index to be read or written. Clearing an
+entire array, comparing two vectors, applying a matrix, and searching
+a set are unavailable as primitives. Our use of an incidence matrix
+below describes identities proved about operations on individual
+entries. Each address used in a residue test encodes just the two endpoints
+of one edge. We use no packing of independent scalar computations.
+
+\subsection{Two guarantees from one call}
+
+For the rest of this section and the next two, take a simple graph
+\(G\) with \(q\) vertices per side, \(s\) edges and at least one perfect
+matching. Write \(\PM(G)\) for its perfect matchings and \(\Opt(G,c)\)
+for those minimizing the sum of the costs \(c\). Fix a common size
+parameter \(L\ge16\) with \(s+2q\le M=2^L\). We use a routine
+\(R_k(L,G)\) on a graph carrying its current costs. For a value of
+\(L\) accepted by the test of Theorem~\ref{thm:filter}, it returns a
+sublist \(S\) of the edges with
+\begin{align}
+ \PM(S)&=\Opt(G,c),\label{eq:opt}\\
+ c_e&=(B\pi)_e=\pi_{L,u}-\pi_{R,v}
+       \quad\text{for every }e=uv\in S,\quad
+       \text{for some common price vector }\pi .\label{eq:tight}
+\end{align}
+Here \(B\) takes left minus right endpoint values. The subscripts
+\(L,R\) on prices designate sides. The price is an existence guarantee.
+The calling program sees only the surviving records. Later calls use
+the same \(L\), since deleting edges preserves the size inequality.
+
+Condition~\eqref{eq:opt} alone permits cycles whose edges are wholly
+irrelevant to a solution. Consider the four diagonal edges and the four
+edges in \(\{0,1\}\times\{2,3\}\) in Figure~\ref{fig:unused}.
+Rows 2 and 3 force their diagonal edges, and the other two diagonal
+edges are then forced as well. Returning all eight edges meets
+\eqref{eq:opt} for any costs. With the costs shown, the alternating
+sum around the off-diagonal square is one. Any gradient has sum zero
+around this square, so \eqref{eq:tight} requires a deletion.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.77cm,y=.62cm,font=\small]
+  \foreach \i in {0,1,2,3} {
+    \node[font=\scriptsize] at (\i,.73) {\(\i\)};
+    \node[font=\scriptsize] at (-.8,-\i) {\(\i\)};
+    \foreach \j in {0,1,2,3}
+      \draw[gray!32] (\i-.5,-\j-.5) rectangle ++(1,1);
+    \fill[ink!11] (\i-.49,-\i-.49) rectangle ++(.98,.98);
+    \node[ink] at (\i,-\i) {\(0\)};
+  }
+  \draw[teal,thick,rounded corners=2pt] (1.55,.45) rectangle (3.45,-1.45);
+  \node[teal] at (2,0) {\(\mathbf{1}\)};
+  \foreach \x/\y in {3/0,2/-1,3/-1} \node[teal] at (\x,\y) {\(0\)};
+  \draw[->,ink!68,thick] (4.25,-1.5) -- (5.85,-1.5);
+  \begin{scope}[shift={(7.2,-.2)}]
+    \draw[teal,thick] (0,0) -- node[above] {\(1\)} (3,0)
+          -- node[right] {\(0\)} (3,-2.6)
+          -- node[below] {\(0\)} (0,-2.6) -- node[left] {\(0\)} cycle;
+    \foreach \x/\y/\lab in {0/0/L_0,3/0/R_2,3/-2.6/L_1,0/-2.6/R_3}
+      \node[draw=ink,circle,text=ink,fill=white,inner sep=2pt] at (\x,\y) {\(\lab\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{A unique perfect matching can coexist with an unused cycle.
+Blanks denote missing edges. The shaded diagonal is forced. The four
+outlined costs cannot all be price differences.}\label{fig:unused}
+\end{figure}

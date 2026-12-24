@@ -1,0 +1,195 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose we can delete edges until every remaining perfect matching
+is optimal. How quickly can we exhibit one? With zero costs we may
+get back the whole graph. Even a unique optimum may be hidden among
+many edges that occur in no perfect matching.
+
+In earlier work \cite{Matoya}, the weighted step on a feasible simple
+graph of \(s\) edges takes \(O((s+1)^{5/4})\) operations. Finding a
+perfect matching before this step and another afterwards leaves
+the classical \(O(m\sqrt n)\) bound for cardinality matching \cite{HK}
+in the analysis. We remove both searches and reduce the exponent
+of the weighted step to any fixed number greater than one.
+
+\begin{theorem}[Main result]\label{thm:main}
+For every \(\varepsilon>0\) there are a deterministic program and a
+positive integer \(C_\varepsilon\) such that, given the two side sizes
+and \(m\) numbered bipartite edges with arbitrary real weights, the
+program returns
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item a minimum-cost perfect matching, or \(\mathsf{none}\) exactly
+when none exists, and
+\item a maximum-weight matching of unrestricted cardinality.
+\end{enumerate}
+In the model of Section~\ref{sec:model} it uses
+\(T\le C_\varepsilon(1+m^{1+\varepsilon})\) operations. The answers,
+\(T\) and the trace of at most \(3T\) numbers are independent of
+initial scratch memory. On rational inputs of binary length
+\(B_{\rm in}\), the answers are exact over the rationals. The reduced
+trace entries use at most \(C_\varepsilon(B_{\rm in}+1)^{10}\) bits
+each and \(C_\varepsilon(B_{\rm in}+1)^{11}\) bits in total,
+with multiplicity.
+\end{theorem}
+
+Both answers use original records. We allow the empty matching in (ii),
+parallel edges, ties, negative costs, isolates, unequal sides and empty
+lists. Here \(n\) counts vertices on both sides and \(m\) counts all records.
+
+\subsection{What the exponent measures}
+
+The program fixes an integer \(k\ge3\) before seeing the input. It
+satisfies the more concrete estimate
+\begin{equation}\label{eq:power}
+ T^{4k}\le A_k(m+1)^{4k+1}.
+\end{equation}
+Thus \(4k\varepsilon\ge1\) suffices. The number of operations is
+independent of the magnitude and separation of the weights. The bit
+bound supplies the other part of strong polynomiality on rational
+inputs. Evaluating a rational operation on a Turing machine can take
+many bit operations. The theorem counts it at unit cost.
+
+For a fixed \(\delta>0\), on sparse graphs with \(m=\Theta(n)\) we
+obtain \(O_\delta(n^{1+\delta})\) operations in place of the
+\(O(n^{3/2})\) estimate of~\cite{Matoya}. On dense simple graphs with
+\(m=\Theta(n^2)\), taking \(\varepsilon=\delta/2\) gives
+\(O_\delta(n^{2+\delta})\) in place of \(O(n^{5/2})\).
+There is also a refinement for multigraphs. If \(d\) counts distinct
+endpoint pairs, only the initial and final scans need pay for all
+copies, giving \(O_\varepsilon(1+m+d^{1+\varepsilon})\)
+operations (Corollary~\ref{cor:support}). For perspective, on a star
+of \(m\) negative-weight edges an exact deterministic algorithm must
+inspect every weight. Turning any uninspected weight positive would
+change the unique unrestricted optimum.
+
+The quantifiers in Theorem~\ref{thm:main} are important. The constants
+and the program depend on \(\varepsilon\). We do not obtain a single
+\(m^{1+o(1)}\) bound or a linear bound up to logarithmic factors.
+The result is asymptotic. In the verified program even a simple
+subproblem with \(2^{7600}\) edges takes the elementary augmenting
+path branch (Section~\ref{sec:time}).
+
+\subsection{Exact matching and minimum-cost flow}
+
+Kuhn's Hungarian method \cite{Kuhn} makes the role of prices explicit.
+With feasible prices, shortest augmenting paths and Fibonacci heaps,
+one search takes \(O(m+n\log n)\) operations \cite{FT}. This gives
+the classical \(O(nm+n^2\log n)\) bound for assignment with arbitrary
+costs. For integral costs bounded in absolute value by \(W\ge2\),
+Gabow and Tarjan \cite{GT} obtain the \(m\sqrt n\) dependence of
+cardinality matching up to a scaling factor logarithmic in \(nW\).
+Van den Brand et al.\ \cite{vdb} give a randomized algorithm for
+weighted bipartite matching that is especially effective on moderately
+dense graphs.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Selected exact bounds applicable to bipartite assignment.
+Take \(m>0\) and suppress isolated vertices.
+Here \(W\) bounds absolute integer costs, and \(\ot\) hides powers of
+\(\log n\). The bounds use the respective papers' models.
+The last two rows count exact arithmetic, comparisons and data access.}
+\label{tab:related}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+Approach & Bound & Costs & Randomized\\
+\midrule
+Augmenting paths \cite{Kuhn,FT}& \(O(nm+n^2\log n)\)&Real&No\\
+Cost scaling \cite{GT}& \(O(m\sqrt n\log(nW))\)&Integer&No\\
+Weighted matching \cite{vdb}& \(\ot((m+n^{3/2})\log^2 W)\)&Integer&Yes\\
+Flow \cite{Chen}& \(m^{1+o(1)}\)& \(W=n^{O(1)}\)&Yes\\
+Flow \cite{Det}& \(m^{1+o(1)}\)& \(W=n^{O(1)}\)&No\\
+Flow \cite{Wice}, expected& \(m\log^{O(1)}(n+W)\)&Integer&Yes\\
+\midrule
+Earlier algorithm \cite{Matoya}& \(O(m\sqrt n)\)&Real&No\\
+This paper & \(O_\varepsilon(m^{1+\varepsilon})\)&Real&No\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To see why minimum-cost flow bounds apply, orient each assignment edge
+from left to right with unit capacity. Supply one unit at each left
+vertex and demand one at each right vertex. Integral feasible flows
+correspond exactly to perfect matchings. For polynomially bounded
+integer data, Chen et al.\ \cite[Theorem~1.1]{Chen} and van den Brand et al.\
+\cite[Theorem~1.1]{Det} obtain randomized and deterministic almost-linear time,
+respectively. For general integer
+costs their bounds retain a logarithmic dependence on the cost range.
+Wice \cite[Theorem~7.1]{Wice} reports an expected word-RAM time
+of \(O((m+n)\log^{O(1)}(n+W))\) for integer flow data bounded by \(W\).
+These results cover more general networks and can give sharper bounds
+on bounded integers. Clearing rational denominators can make \(\log W\)
+grow with the input bit length even on a fixed graph. For arbitrary
+reals a common integer scaling need not exist. This is why the absence
+of a numerical parameter in the last two rows of Table~\ref{tab:related}
+matters.
+
+\paragraph{Strong polynomiality for flow.}
+Orlin's strongly polynomial algorithm \cite{Orlin}
+solves uncapacitated minimum-cost flow in
+\(O(n\log n\,(m+n\log n))\) time. In the assignment reduction,
+the unit supply at a left vertex already bounds the flow on each
+outgoing edge. Thus even the uncapacitated problem suffices. The
+special structure used here is that feasible integral solutions
+consist of disjoint edges. In particular, a single demand vector is
+available before we know any feasible solution, and the final forest
+can be solved by forced choices.
+
+\subsection{From isolation to a sequential algorithm}
+
+The isolation lemma of Mulmuley, Vazirani and Vazirani \cite{MVV}
+makes a minimum-weight member of a nonempty set family unique with high
+probability. A more specific antecedent is the deterministic
+construction of Fenner, Gurjar and Thierauf \cite{FGT} for bipartite
+perfect matching. They use nonzero alternating sums on short cycles to
+remove edges from the union of minimum-weight perfect matchings
+\cite[Lemma~3.2 and Corollary~3.3]{FGT}. In successive rounds the girth
+of this union grows. Svensson and Tarnawski \cite{ST} extend the
+isolation approach to general graphs.
+
+Particularly close to our argument is the recent preprint of
+Song and Yue \cite{SY} on deterministic strongly polynomial maximum
+flow. They report an \(O(n)+m^{1+o(1)}\) bound for arbitrary real
+capacities. In assignment the capacities can all be one and the
+arbitrary reals occur in the objective. Their forest construction
+\cite[Section~1.3 and Lemma~8.5]{SY} uses binary restrictions of
+optimal transshipment supports, suppresses degree-two paths and
+reduces the cycle rank. Their tests use bits of powers of arc indices
+and a Vandermonde argument.
+
+Here the filter may return a strict superset of the union of optimal
+matchings. The key is a price equality on \emph{every surviving edge}.
+It eliminates a cycle even when none of its edges belongs to a perfect
+matching. We use small integer moduli to distinguish one edge from the
+others on a short cycle. The tests are separate calls, with deletions
+carrying the restrictions imposed by earlier calls. We never combine
+the costs into a large scalar objective.
+
+We maintain a forest whose edges are assigned cost zero in a block of
+tests. On the surviving forest the price for each test is constant on
+every component. The cycle argument now applies after contracting
+these components. The resulting graph is sparse enough to transfer a
+constant fraction of its edges into the forest. The quantity that
+decreases geometrically is simply the number of edges outside the
+forest. Repetition leaves a feasible forest, where forced edges recover
+a matching. The reduction is sequential. It gives neither a parallel
+depth guarantee nor a single universal isolating weight assignment.
+
+\paragraph{Dependence on the earlier algorithm.}
+We use the dynamic price and direction queries and the update analysis
+of~\cite{Matoya}. Their connection to decremental flow via duality is
+discussed there and in~\cite{Dual}. We change the initialization so that
+every call needs only existence of a perfect matching, and show that a
+fixed but arbitrarily large recursion depth gives a small enough cost
+per call. We check polynomial bit lengths on the full program, including
+the size-dependent choice of branch. Related formal work in Isabelle/HOL
+includes primal--dual analysis of the Hungarian method \cite{PD} and
+capacity scaling for minimum-cost flows \cite{Capacity}.
+
+Section~\ref{sec:model} states the filter specification.
+Section~\ref{sec:isolation} gives the reduction using binary costs.
+Section~\ref{sec:filter} derives the filter from the earlier dynamic
+procedure. Section~\ref{sec:time} combines the costs and handles general
+inputs. Sections~\ref{sec:bits} and~\ref{sec:formal} give the size
+bounds and describe the Lean proof.

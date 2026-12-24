@@ -1,0 +1,189 @@
+\section{Polynomial lengths for the same execution}\label{sec:bits}
+
+A short arithmetic computation can create very long numbers by repeated
+squaring. In particular, an operation bound alone cannot justify the
+strong polynomiality assertion. We give a separate size argument. Its
+degree will be independent of the depth chosen for \(\varepsilon\).
+
+\subsection{What is counted}
+
+Let \(\ell(x)\) denote the binary digit count of a natural number, with
+\(\ell(0)=1\). For \(c=a/b\) in lowest terms with \(b>0\), put
+\(\lambda(c)=1+\ell(|a|)+\ell(b)\). Use
+\[
+ B_{\rm in}=\ell(n_L)+\ell(n_R)+
+ \sum_{(i,u,v,c)\in E}\big(\ell(i)+\ell(u)+\ell(v)+\lambda(c)\big).
+\]
+This is a sum of field lengths. A self-delimiting encoding changes it
+by at most a constant factor. The trace records the operands and
+results of scalar arithmetic, the operands of comparisons, and numerical
+indices including array addresses and iteration counters. A reference
+operation need not expand the object it refers to. Induction on
+evaluation gives at most three numbers per charged operation. The trace
+is an observation of the semantics and consumes no storage in the
+algorithm.
+
+First use a blank store. In a second execution from arbitrary initial
+scratch cells, every key that will be read has been written before
+its first read. More precisely, after the initialization pass on each
+set of keys the two stores agree there. The subsequent scans read
+only those keys and write equal values, preserving agreement. The
+endpoint, record and winner tables thus give identical results and
+numerical traces, including at the second invocation of
+\(\mathsf{Max}\). Remaining computations are pure. This proves
+independence for the answers, time and trace, without requiring the
+final stores to agree at unused keys.
+
+\subsection{A fixed set of ranks}
+
+Use the denominator argument of~\cite{Matoya}. For a clock
+\(t\ge B_{\rm in}\), let
+\[
+ S_i(t)=[2(t+1)]^{i+1}\qquad(0\le i\le8).
+\]
+Maintain positive integers \(d_0\mid d_1\mid\cdots\mid d_8\) with
+\(d_i\le2^{S_i(t)}\). A number \(x\) fits rank \(i\) if
+\[
+ |x|\le 2^{S_i(t)}\quad\text{and}\quad d_i x\in\mathbb Z .
+\]
+At the start set all \(d_i\) equal to the product of the input
+denominators. The input fits rank zero, since the logarithm of this
+product and the digit count of each field are at most \(B_{\rm in}\).
+The clock and the denominators are used only in the proof. As the
+clock advances and denominators become multiples of their former
+values, all old certificates remain valid.
+
+\begin{lemma}\label{lem:ranks}
+For operand ranks \(i,j\), the following output ranks are valid
+whenever they are at most eight. The clock need advance by at most one
+per scalar operation.
+\[
+\begin{array}{c|cccc}
+ \text{operation}& +,- & \text{product} & \text{field quotient} &
+ \text{index quotient}\\ \hline
+ \text{rank}&\max(i,j)&\max(i,j,1+\min(i,j))&\max(i,1+j)&i
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Addition and subtraction use divisibility and the one extra bit
+available at the next clock. For a product, let the lower-ranked
+operand have rank \(a\) and let the output rank be \(b>a\). Write
+that operand as \(z/d_a\). Multiply every denominator strictly above
+rank \(a\) by \(d_a\). This clears the product at rank \(b\). For
+division let \(a\) be the divisor rank and \(b>a\) the output rank.
+For a nonzero divisor \(z/d_a\), multiply the same denominators by
+\(|z|\). This works because the dividend already fits rank \(b\).
+The reciprocal has absolute value at most \(d_a\). In both cases
+\[
+ |z|\le2^{2S_a(t)},\qquad
+ S_i(t)+2S_a(t)\le S_i(t+1)\quad (i>a).
+\]
+The second inequality follows by expanding
+\((2(t+1)+2)^{i+1}\). It bounds growth of all changed denominators
+and of the result. The zero case returns zero. An index quotient is
+a natural number no larger than the dividend.
+\end{proof}
+
+\subsection{Checking the ranks on the program}
+
+Assign separate ranks to fields of products and alternatives, and one
+element specification throughout a list, trie or array. A program
+certificate takes every input satisfying its field bounds to an output
+satisfying its specified bounds at a later clock, while bounding all
+trace entries by rank eight. The increase of the clock is at most the
+charge. Certificates compose because earlier values still fit at
+the later clock. For a branch, take a common bound on both outputs.
+For a scan or loop, check its initial accumulator and preservation
+by the body for one iteration. Induction on the number of iterations
+then gives the certificate. In particular multiplying an accumulator
+by the same fixed factor repeatedly needs only one rank above the
+factor, regardless of the exponent.
+
+\begin{lemma}\label{lem:certificate}
+For every fixed \(k\ge1\), the entire program described above admits
+such a certificate, with initial rank zero and maximum rank eight.
+\end{lemma}
+\begin{proof}
+We describe the two inductions and the finite arithmetic checks. The
+following are upper bounds at the interfaces of the recursive routines.
+The full field assignments and checks are in
+\code{Near/Grades.lean}, \code{Near/StageGrades.lean} and
+\code{BinaryNear/Certified.lean}.
+\begin{center}\small
+\begin{tabularx}{.98\linewidth}{@{}lX@{}}
+\toprule
+Interface & Field bounds\\
+\midrule
+Stage input & Identifiers and endpoints 4, costs, coefficients and gains 3, level 1\\
+Size request & Index length and \(L\) at 1, edge limit 6, level 1\\
+Query result & Numerical values 4, message level 1, address 4\\
+Reporting forest & Index 4, link multiplier 3, signed and absolute accumulated changes 7, thresholds 7\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In the reporting forest a candidate has ranks \((4,7)\) for its
+index and threshold. A new layer uses link indices of rank four,
+multipliers of rank three and corrections of rank seven. Thus
+\(y-vx\) with \(x,y\) of rank seven and \(v\) of rank three stays
+at rank seven. Transporting a threshold by division by \(|v|\)
+also stays there. At a report the reciprocal of a rank-seven
+clipped scale may reach rank eight. The search for its rounded
+coefficient returns the selected grid value, built from the grid
+parameters. The rank-eight value is used in comparisons and is never
+fed back as a new cost.
+
+The base forest checks construction, reading, candidate selection,
+writing and updating. At the successor step keep the child's internal
+bounds fixed and apply the five child certificates, checking only the
+added layer with Lemma~\ref{lem:ranks}. For the dynamic stages the
+base and successor checks cover seven operations, including parameter
+construction. In the successor check the edge and coefficient sent
+to the child have bounds \(((4,4,4,3),3)\), edit messages have
+\((1,4,4,3)\), and query messages have \((1,4,4)\). The child
+state retains its own component bounds. Neither induction promotes
+all of a child's fields by one rank when adding a layer.
+
+The finite checks are the proofs for \code{ForestZero},
+\code{ForestSucc}, \code{StageZero} and \code{StageSucc} in the
+development. They apply the scalar rules and the composition rules
+above to the syntax of the indicated bodies. Substitution of the two
+induction results into the check of \code{BinaryWhole} covers the
+size test, both solution branches, the residue tests, component
+tables, recovery and outer scans. This yields \code{BinaryNear.certified}
+without any hypotheses about subroutines.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Choose \(k\ge3\) with \(4k\varepsilon\ge1\) and set \(p=4k\).
+Correctness and the operation count follow from Section~\ref{sec:time}.
+Put \(X=\max(B_{\rm in}+1,T)\). At the final clock,
+\(t\le B_{\rm in}+T\) and \(S_8(t)\le4^9 X^9\).
+Every recorded number has a positive denominator at most
+\(2^{S_8(t)}\) and an absolute numerator at most \(2^{2S_8(t)}\).
+Reduction cannot increase either. Thus the bit lengths, individually
+and in total, are at most
+\[
+ F_*X^9,\quad 3F_*X^{10},\qquad F_*=4\cdot4^9+3 .
+\]
+Since \(B_{\rm in}\ge m\), \eqref{eq:power} gives
+\(X^p\le(A_k+1)(B_{\rm in}+1)^{p+1}\).
+For \(a\in\{9,10\}\), we have \(a(p+1)\le p(a+1)\), so
+\[
+ X^a\le(A_k+1)^a(B_{\rm in}+1)^{a+1}.
+\]
+This proves the two exponents with one enlarged constant. Embedding
+rational records into the reals preserves their order, sums and
+endpoint data. Both output lists are drawn from these records,
+so they lift exact rational answers. The trace from the blank
+execution works for all initial stores, as proved above.
+\end{proof}
+
+The two output lists also admit a self-delimiting encoding of length
+at most \(4B_{\rm in}\). For a field of \(j\) digits use \(j-1\)
+ones and a zero followed by the \(j\) digits. Pay one sign bit and
+one continuation bit per edge. Since neither answer repeats a record,
+the two lists together with two end markers and one presence bit
+use at most \(4(B_{\rm in}-2)+3\) bits. Serialization is separate
+from the operation count.

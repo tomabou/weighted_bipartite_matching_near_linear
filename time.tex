@@ -1,0 +1,156 @@
+\section{From the filter to both matching objectives}\label{sec:time}
+
+\subsection{One size test and a finite exceptional range}
+
+On a feasible simple graph start with \(L=16\), \(M=2^{16}\).
+Perform \(s+2q\) tests, increasing \(L\) by 16 and multiplying \(M\)
+by \(2^{16}\) only while \(M<s+2q\). Even an increment of one in
+\(M\) on each unsuccessful test would suffice. At termination
+\begin{equation}\label{eq:size}
+ s+2q\le M=2^L\le 65536(s+2q+1)\le196608(s+1),
+\end{equation}
+where we used \(q\le s\). Computing this pair costs \(O(s+1)\).
+Call \(\Ready_k(L)\) once. If it accepts, apply
+Theorem~\ref{thm:iso} with the filter of Theorem~\ref{thm:filter}.
+If it rejects, solve the instance by the following augmenting path
+procedure. We call the combined algorithm \(\mathsf{MinSimple}_k\).
+
+\paragraph{The elementary branch and a dual witness.}
+For any feasible simple instance give edge \(e\) score
+\(a_e=b_0-c_e\), where \(b_0=1+2\sum_e |c_e|\).
+One extra edge outweighs any difference of original costs. Maintain
+nonnegative labels \(\alpha_u,\beta_v\) with slack
+\(\alpha_u+\beta_v-a_{uv}\ge0\), and a matching on tight edges.
+Initially the matching is empty, all \(\alpha_u\) are the maximum
+of zero and all scores, and all \(\beta_v=0\). Unmatched right labels
+remain zero. Unmatched left labels have a common value \(\mu\) with
+all left labels at least \(\mu\).
+
+Grow an alternating forest from all unmatched left vertices. Write
+\(X,Y\) for the reached left and right sets, adding a reached matched
+right vertex and its mate together. Before augmentation
+\(|X|>|Y|\), so feasibility gives an edge from \(X\) to the complement
+of \(Y\). Let \(\rho\) be the minimum slack of these edges.
+Decrease \(\alpha\) on \(X\) and increase \(\beta\) on \(Y\) by
+\(\min(\rho,\mu)\). Only the candidate slacks decrease and the matched
+edges stay tight. A change by \(\mu\) would make every unmatched label
+zero, exhibiting equality between the current score and the sum of
+all labels. That sum bounds the score of every matching. This would
+contradict the score advantage of a perfect matching. Thus
+\(\rho<\mu\). A minimizing edge becomes tight. Extend the forest at
+its right endpoint or augment along the resulting path if that endpoint
+is free.
+
+After \(q\) augmentations the score is maximal. The price
+\(\pi_L^*=b_0-\alpha,\ \pi_R^*=\beta\) has nonnegative reduced costs
+equal to the slacks. Any perfect matching has cost
+\(b^{\mathsf T}\pi^*\) plus its sum of slacks. This proves the common
+dual witness used in Section~\ref{sec:filter}, independently of the
+branch selected. The implementation keeps slacks and references to
+the lists for reversing alternating paths. Per search it spends
+\(O((q+1)(s+1))\) on coverage checks and at most \(q+1\) extensions
+of \(O(s+1)\) operations each by scanning the edge list.
+The bound including the initial score computation is
+\(1200(s+1)^3\) (\code{BinaryNear.P.quick\_time}).
+
+\begin{proposition}\label{prop:simple}
+For each fixed \(k\ge1\), \(\mathsf{MinSimple}_k\) returns a
+minimum-cost perfect matching on every feasible simple graph. Its
+charge \(T_s\) satisfies \(T_s^{4k}\le A'_k(s+1)^{4k+1}\).
+\end{proposition}
+\begin{proof}
+Both branches are correct. In the accepting branch the total cost,
+including measurement and testing, is bounded by a polynomial in
+\(L+2\) times \(U^e\), since \(M<U^D\), \(D<e\). The last assertion
+of Theorem~\ref{thm:filter} and \eqref{eq:size} give the desired
+inequality at all sufficiently large \(L\). Only finitely many
+smaller levels remain, and \(s\le 2^L\) at each. The numerical bounds
+for both branches there are independent of the input costs. Enlarging
+\(A'_k\) once covers them.
+\end{proof}
+
+The exceptional range is very large. Already \(5D=7680\) at \(k=1\).
+For \(s\le2^{7600}\), \eqref{eq:size} implies \(L<7680\), so the
+test rejects for every plan. Conversely, the accepting branch really
+does occur on arbitrarily large instances. For example, on \(m\)
+disjoint edges the construction below has \(2m\) active vertices
+and \(4m\) simple edges for either objective. Its level grows without
+bound, so both tests eventually accept.
+
+\subsection{Unrestricted cardinality via two copies}
+
+For arbitrary weights \(w\), let \(\mathsf{Max}(w)\) be the following
+procedure. Assign consecutive labels to vertices present in the edge
+list, keeping the two sides distinct. Make a left and a right copy of
+each label. Add every diagonal \(aa\) with cost zero. For each input
+record \(i\) with labeled endpoints \(a,b\), add edges \(ab,ba\)
+each of cost \(-w_i\). Give them identifiers \(4i,4i+1\) and give
+diagonal \(aa\) identifier \(4a+2\). For each ordered pair retain a
+cheapest record, breaking ties by first occurrence. Run
+\(\mathsf{MinSimple}_k\) and return just its forward records,
+translated back to the input. The diagonals ensure feasibility.
+Replacing any parallel edge by the chosen representative preserves
+its endpoints and never increases cost.
+
+If the largest weight of an input matching is \(W^*\), taking forward
+and reverse copies of such a matching and completing with diagonals
+gives cost \(-2W^*\) before removing parallel edges. Conversely the
+forward and reverse records of any perfect matching each give a
+matching in the input, each of weight at most \(W^*\). Hence the
+minimum after removing parallel edges is exactly \(-2W^*\).
+Both directions attain \(W^*\), so the forward answer suffices.
+
+\paragraph{The complete program.}
+Compute
+\[
+ b_0=1+2\sum_{e\in E}|c_e|,\qquad
+ A=\mathsf{Max}(c),\qquad P=\mathsf{Max}(b_0-c).
+\]
+Restore the costs of \(P\) by the same involution \(w\mapsto b_0-w\).
+If a matching has at least one more edge than another, its transformed
+weight is larger by at least \(b_0-2\sum_e|c_e|=1\).
+Among matchings of equal cardinality the smaller cost wins. Return
+\(P\) as the first answer exactly when \(|P|=n_L=n_R\), and
+\(\mathsf{none}\) otherwise. Return \(A\) as the second answer.
+This also gives the empty perfect matching when both sides are empty.
+
+\subsection{Paying for parallel records and isolated vertices}
+
+Only the keys present in the list are initialized. A scan writes initial
+values for endpoint keys, followed by a scan numbering new keys. A
+second table associates identifiers with original records. A third
+uses \(qu+v\) on the relabeled graph to retain one winner per pair.
+A preliminary pass initializes the used buckets before any comparisons.
+Every pass makes a bounded number of scalar operations and single-cell
+accesses per record. Thus even a very large declared side size requires
+no traversal of isolated vertices.
+
+With \(d\) distinct input endpoint pairs, there are at most \(2d\)
+active vertices and at most \(2d\) distinct off-diagonal ordered
+pairs. Each simple instance therefore has at most \(4d\) edges.
+Writing \(x\) for the sum of the two simple solver costs, the charges
+of the scans, table accesses and output conversions give
+\[
+ T\le x+11000(m+1),\qquad
+ x^p\le A''_k(d+1)^{p+1},\quad p=4k .
+\]
+The second estimate follows from Proposition~\ref{prop:simple} and
+\((x_1+x_2)^p\le2^p\max(x_1^p,x_2^p)\). With \(d\le m\), another
+application gives~\eqref{eq:power}. For \(m\ge1\) and
+\(4k\varepsilon\ge1\), taking the \(p\)-th root and using
+\(m+1\le2m\) proves the operation bound in Theorem~\ref{thm:main}.
+The additive constant covers \(m=0\).
+
+\begin{corollary}\label{cor:support}
+For \(4k\varepsilon\ge1\) the same program has cost
+\(O_k(1+m+d^{1+\varepsilon})\). If \(2k\varepsilon\ge1\), it also
+has cost \(O_k(1+m\min(m,n)^\varepsilon)\).
+\end{corollary}
+\begin{proof}
+The first claim follows by taking the root in the bound on \(x\).
+For the second use the first with exponent slack \(\varepsilon/2\).
+Since \(d\le m\) and \(d\le n_Ln_R\), we have
+\(d^{1+\varepsilon/2}\le m\min(m,n)^\varepsilon\) for \(m\ge1\).
+\end{proof}
+In particular \(\varepsilon=1/2\) in the second estimate recovers
+the \(O(1+m\sqrt n)\) bound for every \(k\ge1\).

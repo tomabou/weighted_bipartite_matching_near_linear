@@ -1,0 +1,127 @@
+\section{Formalization and reproducibility}\label{sec:formal}
+
+The accompanying
+\href{\repo}{Lean 4 development} uses Lean and Mathlib v4.24.0.
+The main theorem is
+\begin{center}
+\href{\repo/blob/main/BinaryNear/Main.lean\#L312}{%
+\texttt{WM.weighted\_bipartite\_matching\_strong}}.
+\end{center}
+It quantifies over \(\varepsilon\), then chooses a plan and a constant,
+then quantifies over all real instances. The unique observed run is
+the pair of answers and time, even when many different matchings are
+optimal. An additional clause identifies a single rational list
+lifting to the trace for every initial store. The more elementary
+edge-list statement and the output size result are corollaries in
+\src{Tests/Interface.lean}{Tests/Interface.lean}.
+
+\paragraph{From syntax to a theorem.}
+The pure language \code{Machine.Code} and stateful language
+\code{Machine.Cmd} carry mathematical functions as type indices.
+Evaluation inspects the program constructors. A separate proof
+identifies the value projection with the index. There is no instruction
+for calling an arbitrary function with a stipulated cost. The real
+semantics uses classical mathematics. The theorem concerns this
+high-level pseudocode, with no assumptions on register layout, machine
+word size or floating-point rounding. In particular the cost of running
+a proof checker is unrelated to \(T\).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Part of the argument & Representative source files, linked to the repository\\
+\midrule
+Filter guarantees &
+\src{Near/Seed.lean}{Near/Seed},
+\src{BinaryNear/Tight.lean}{BinaryNear/Tight},
+\src{BinaryNear/Reduce.lean}{BinaryNear/Reduce}\\
+Tests and contraction &
+\src{BinaryNear/Buckets.lean}{BinaryNear/Buckets},
+\src{BinaryNear/Sparse.lean}{Sparse},
+\src{BinaryNear/Merge.lean}{Merge},
+\src{BinaryNear/Rounds.lean}{Rounds}\\
+Charge for recovery &
+\src{BinaryNear/Process.lean}{BinaryNear/Process},
+\src{Near/PeelCode.lean}{Near/PeelCode},
+\src{Near/Restore.lean}{Restore}\\
+Size and time &
+\src{Near/Test.lean}{Near/Test},
+\src{Near/Account.lean}{Account},
+\src{BinaryNear/Time.lean}{BinaryNear/Time},
+\src{Tests/Support.lean}{Tests/Support}\\
+Trace and bit lengths &
+\src{BitBound/Trace.lean}{BitBound/Trace},
+\src{Near/Trace/Invariance.lean}{Near/Trace/Invariance},
+\src{BinaryNear/Certified.lean}{BinaryNear/Certified},
+\src{BinaryNear/Main.lean}{Main}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Checking the artifact.}
+The earlier libraries come from
+\href{https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a}{%
+\texttt{tomabou/bi\_matching\_strong} at \texttt{d7a6045}}.
+The proof input manifest \code{PROOF-SHA256SUMS} has SHA-256 digest
+\begin{center}
+{\footnotesize\ttfamily b589983d26454af1565366421910d7dad295b4f7742255157ced688878223372}.
+\end{center}
+The \href{\repo/tree/main/verification/near}{verification guide}
+records the checks. The command
+\code{bash verify-binary.sh} checks the main library, the interface
+and auxiliary corollaries, and then replays the project's logical
+declarations through the Lean kernel. Of 19,596 replayed declarations,
+15,439 in 664 project modules are reachable from the integrated theorem.
+\par The reported axioms are \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}. The replay reuses the external environment and
+the same Lean kernel. It does not certify the compiler or the
+translation of the mathematics into the definitions.
+
+The small-instance checks compare 3,144 rational evaluations with
+exhaustive optima, using 786 instances, \(k=1,3\) and two initial
+stores. For example, on the cost matrix
+\(\left(\begin{smallmatrix}5&3\\1/2&-1/2\end{smallmatrix}\right)\)
+the cheapest perfect matching uses the off-diagonal entries and
+costs \(7/2\). The heaviest unrestricted matching uses just the edge
+of weight 5. The recorded charges on this input are 79,324 and 81,116
+for the two choices of \(k\). The checks use a specialization proved equivalent on
+the elementary branch. A separate finite experiment checks binary
+isolation with an exhaustive substitute for the filter. Neither
+experiment tests the asymptotic running time. The result for all
+sizes follows from the program proof.
+
+\section{Discussion}
+
+The reduction separates two questions about an optimal face. The first
+is how to certify that every perfect matching remaining in a subgraph
+is optimal. The second is whether the certificate also constrains
+edges unrelated to that face. The latter information allows the
+algorithm to make progress on a purely graph-theoretic quantity, the
+number of surviving edges outside the forest. In particular, a filter
+can be useful without deciding membership of each edge in the union
+of optima.
+
+The costs of this reduction and of the filter have different
+implications. If filtering a graph with \(s+2q\le M\) took
+\(O(M\log^a M)\) operations uniformly at the original and binary
+costs, the same reduction would use
+\(O(M\log^{\max(a+9,10)} M)\) operations for \(M\ge2\).
+The polynomial slack in our bound comes from the dynamic hierarchy.
+For fixed depth its query loss and rebuilding costs can both be made
+small powers of the problem size. Letting the depth depend on the
+input would require explicit uniform bounds on the constants in
+the stage estimates, the wiring size and the acceptance threshold.
+This leaves open whether the same approach gives a single strongly
+polynomial algorithm with polylogarithmic overhead.
+
+A second question concerns exact arithmetic. The outer isolation
+argument uses only addresses, binary costs and the filter specification.
+The normalized updates inside the filter use products and quotients
+of real scalars. It would be useful to know whether a comparable
+filter can be implemented with only addition, subtraction and
+comparison on the input costs and prices.
+
+\paragraph{AI assistance.}
+OpenAI tools, including Codex, assisted with mathematical reasoning,
+the Lean formalization, literature searches, drafting and verification
+of the manuscript and accompanying files.

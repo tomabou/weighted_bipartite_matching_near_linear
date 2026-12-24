@@ -1,0 +1,21 @@
+For every fixed \(\varepsilon>0\), we give a deterministic strongly
+polynomial algorithm for weighted bipartite matching with arbitrary real
+weights. On a list of \(m\) edges it uses \(O_\varepsilon(1+m^{1+\varepsilon})\)
+unit-cost arithmetic, comparison and data-access operations. It returns both
+a minimum-cost perfect matching, detecting infeasibility, and a
+maximum-weight matching of unrestricted cardinality.
+
+The main step is to recover a matching from a weighted edge filter. The
+filter preserves all optima and expresses every surviving cost as a
+difference of vertex prices, even on edges in no perfect matching. We
+apply it repeatedly with binary costs that vanish on a designated forest.
+After a block of residue tests, contracting the surviving forest leaves
+no short cycle. A greedy scan can then move at least a quarter of the
+remaining nonforest edges into the forest. This replaces two unweighted
+matching searches in the earlier \(O(m\sqrt n)\) algorithm. Increasing the
+fixed depth of its dynamic data structure gives the desired exponent.
+
+A Lean 4 proof connects correctness and the operation count to the same
+costed program. For rational inputs of binary length \(B\), the reduced
+numbers in its arithmetic trace use \(O_\varepsilon((B+1)^{10})\) bits
+each and \(O_\varepsilon((B+1)^{11})\) bits in total.

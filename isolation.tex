@@ -1,0 +1,190 @@
+\section{Isolating a perfect matching with binary costs}\label{sec:isolation}
+
+We first give a reduction that works for \emph{any} filter with
+\eqref{eq:opt} and \eqref{eq:tight}. Its cost is measured separately
+from the implementation of the filter. The main invariant is a
+partition of the surviving records into a forest \(F_0\) and a list
+\(R\) of other edges. Edges can disappear from either list. A surviving
+edge moves from \(R\) to \(F_0\) at most once.
+
+\begin{theorem}[Binary isolation]\label{thm:iso}
+Let \(s+2q\le 2^L=M\) and \(L\ge16\). From a feasible simple instance,
+a minimum-cost perfect matching can be recovered with one filter call
+at the input costs, \(O((L+1)^9)\) calls at costs in \(\{0,1\}\), and
+\(O(M(L+1)^{10})\) further operations. All calls are on feasible simple
+subgraphs at the same \(L\).
+\end{theorem}
+
+\subsection{The tests}
+
+Give edge \(uv\) the address \(x_{uv}=qu+v<2^{2L}\). These addresses
+are distinct by simplicity. Set
+\[
+ h_*=L+2,\qquad \tau_*=2h_*\cdot 2L+1,\qquad b_*=8(\tau_*+1)^2 .
+\]
+A block consists of \(b_*^2\) tests followed by one scan for merging
+components. The following pseudocode uses the original records, with
+temporary copies for each call.
+\begin{center}
+\begin{minipage}{.97\linewidth}
+\hrule\smallskip
+\small
+\textbf{Isolate}\((G,L)\)\\[2pt]
+\(\quad F_0\gets\varnothing\), \(\ R\gets R_k(L,G)\)\\
+\(\quad\)\textbf{repeat} \(3(L+1)\) times\\
+\(\qquad\)\textbf{for} \(d=1,\ldots,b_*\) and then each \(a=0,\ldots,b_*-1\)\\
+\(\qquad\quad\)Copy \(F_0\) with costs zero and \(R\) with costs
+\(\mathbf 1[x_{uv}\bmod d=a]\).\\
+\(\qquad\quad\)Filter the concatenation of the copies at level \(L\).\\
+\(\qquad\quad\)Keep in both lists exactly the addresses in the result.\\
+\(\qquad\)Rebuild components from the surviving \(F_0\).\\
+\(\qquad\)\textbf{for} each edge of \(R\) in order\\
+\(\qquad\quad\)If it joins two components, unite them and move this edge to \(F_0\).\\
+\(\quad\)\textbf{return} the original records selected by peeling \(F_0\cup R\).
+\smallskip\hrule
+\end{minipage}
+\end{center}
+
+The first call makes every surviving perfect matching optimal for the
+input costs. Every later call preserves at least one perfect matching
+by~\eqref{eq:opt}. Reinstating the original costs does not change
+feasibility. Thus induction proves the promise for the next call
+and optimality for the initial objective. A price vector obtained
+existentially for a test still certifies~\eqref{eq:tight} with
+\emph{that test's costs} on the survivors at the end of the block.
+
+\begin{lemma}[Separating one edge]\label{lem:residue}
+In any set of at most \(2h_*\) distinct addresses, any designated
+member is the only one in its residue class for some tested modulus.
+\end{lemma}
+\begin{proof}
+A nonzero difference of two addresses has absolute value less than
+\(2^{2L}\), so it has at most \(2L\) distinct prime factors. The
+differences from the designated address together exclude fewer than
+\(\tau_*\) primes.
+
+For completeness, put \(a_0=b_*/2\) and let \(\pi_{\rm pr}(x)\) count
+primes up to \(x\). The largest term of the binomial expansion gives
+\[
+ 2^{a_0}\le\frac{4^{a_0}}{2a_0+1}
+ \le \binom{2a_0}{a_0}
+ \le b_*^{\pi_{\rm pr}(b_*)}
+ \le 2^{(2\tau_*+3)\pi_{\rm pr}(b_*)}.
+\]
+Indeed \(2^{a_0}\ge2a_0+1\) for \(a_0\ge3\). For each prime \(p'\),
+the exponent in the binomial coefficient is a sum of differences
+\(\lfloor 2a_0/(p')^j\rfloor-2\lfloor a_0/(p')^j\rfloor\), each
+zero or one, over powers up to \(2a_0\). Its prime power contribution
+is at most \(2a_0\). The last inequality uses
+\(\tau_*+1\le2^{\tau_*}\). Since \(a_0\ge(2\tau_*+3)\tau_*\), a prime
+remains. Take it as \(d\) and the designated residue as \(a\).
+\end{proof}
+All moduli are tried. The program has no primality test. Other addresses
+outside the specified set may have the same residue.
+
+\subsection{Why a block removes a constant fraction}
+
+After all tests of a block, contract each component of the surviving
+\(F_0\), treating isolated vertices as singleton components.
+Place the edges still in \(R\) on these vertices and forget their
+orientation. Denote the resulting multigraph by \(Q\). This graph
+is used only for the proof.
+
+\begin{lemma}\label{lem:girth}
+The graph \(Q\) has no cycle of length at most \(2h_*\), including
+loops and pairs of parallel edges.
+\end{lemma}
+\begin{proof}
+Every edge on such a cycle was in \(R\) throughout the tests.
+Lemma~\ref{lem:residue} gives a test assigning cost one to exactly
+one of them, say \(f\). Its price is constant along each surviving
+forest component, so it descends to \(Q\). Around the rest of the cycle
+each cost is zero, hence successive prices are equal regardless of
+the orientation. The endpoints of \(f\) have equal prices, contradicting
+its cost one. This also works for a path of length zero or one.
+\end{proof}
+
+\begin{lemma}\label{lem:geometric}
+If \(r,r'\) are the lengths of \(R\) before and after a whole block,
+then \(4r'\le3r\). The updated \(F_0\) is a forest.
+\end{lemma}
+\begin{proof}
+Let \(v\) be the number of nonisolated vertices of \(Q\) and \(r_0\)
+its edge count. Every nonempty subgraph has a vertex of degree at
+most two. Otherwise, starting at any vertex of a minimum-degree-three
+subgraph, extend two branches at each vertex to depth \(h_*\), avoiding
+the incoming edge. A repeated vertex, including a collision of branches,
+would give a cycle of length at most \(2h_*\). The leaves alone would
+number \(2^{h_*}>2q\), which is impossible. Removing low-degree vertices
+in turn now gives \(r_0\le2v\).
+
+The scan starts with the vertices of \(Q\) separate. At the first
+incident edge of any nonisolated vertex, that vertex is still alone
+and therefore participates in a union. Each successful union uses one
+edge with two endpoints, so at least \(v/2\) edges move to \(F_0\).
+They preserve acyclicity since they join distinct components. Hence
+\[
+ r'\le r_0-v/2\le3r_0/4\le3r/4 .
+\]
+Rebuilding from surviving forest edges matters here. A connection
+through a deleted forest edge could invalidate the starting partition.
+\end{proof}
+
+Initially \(r\le M\). Three blocks give a factor at most
+\((3/4)^3<1/2\), so \(3(L+1)\) blocks leave \(r<1\). The remaining
+forest has a perfect matching, necessarily unique since the symmetric
+difference of two distinct perfect matchings contains a cycle.
+
+\subsection{Recovering the records and charging the scans}
+
+In a nonempty feasible forest with \(q'\) vertices on each side,
+there are fewer than \(2q'\) edges and no isolated vertex. Some left
+vertex has degree one. Its incident edge is forced, so deleting its
+two endpoints leaves a feasible forest. This proves the correctness
+of peeling, with the empty forest as the base case.
+
+For each column store its list of incident rows. For each row \(u\)
+store the count \(a_u\) and sum \(z_u\) of its remaining column indices.
+If \(a_u=1\), its unique neighbor is \(z_u\). A depth-\(L\) binary
+trie stores such candidates, with one candidate from either nonempty
+child at each internal node. Output the pair \((u,z_u)\) at the root,
+scan column \(z_u\) and subtract one and the column index from the
+two fields of each incident row, updating its candidate along one trie
+path. The selected row becomes empty automatically. Each column list
+is scanned at most once. One outer iteration per surviving edge suffices,
+including idle iterations when the candidate set is empty. Restore
+records by a final lookup on endpoint pairs.
+
+For clarity, a depth-\(j\) trie follows \(j\) binary choices, using
+integer quotient and subtraction to obtain address bits. Opening a
+cell and rebuilding a node involve a fixed number of references per
+level. The certified lookup and update bounds are \(151j+42\) and
+\(231j+65\), respectively. A test computes each residue by
+\(x-d\lfloor x/d\rfloor\), registers the returned addresses in a
+depth-\(2L\) trie and looks up each surviving candidate from both
+lists. Copying and matching records adds at most
+\(3000(L+1)(M+1)\) operations per test. A list of tests is built by
+two nested range scans in at most \(400(b_*+1)^2+250\) operations.
+
+For the merge scan, label the two sides by \(2u\) and \(2v+1\).
+A depth-\(j\) trie with \(j=L+1\) stores parent and size, defaulting
+to a singleton. Link the smaller root below the larger, storing the
+sum at the parent and leaving the child's old size unchanged. Sizes
+at least double on every strict parent step. The size bound \(2^j\)
+allows exactly \(j\) lookups, remaining at the root once found.
+With \(D_j=(151j+120)j+20\) per search, two searches and at most
+one link per edge give at most
+\[
+ (2D_j+1500(j+1)+650)M+90
+\]
+operations for rebuilding and merging. Peeling and restoration use
+\(O(M(L+1))\) operations in all, by the bound on total column scans
+and the trie costs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:iso}]
+The feasibility invariant, Lemma~\ref{lem:geometric} and peeling give
+correctness. There are \(1+3(L+1)b_*^2\) calls. Since
+\(b_*=O((L+1)^4)\), the test costs outside the calls sum to
+\(O(M(L+1)^{10})\). The \(3(L+1)\) merge scans and the final recovery
+fit this bound.
+\end{proof}

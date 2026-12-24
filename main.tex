@@ -1,0 +1,83 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.43in,top=1.36in,textheight=8.30in,headheight=15pt,headsep=12pt,footskip=21pt]{geometry}
+\usepackage{booktabs,array,tabularx,enumitem,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{15364B}
+\definecolor{teal}{HTML}{00615E}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={Strongly Polynomial Weighted Bipartite Matching in O\string_epsilon(m\string^(1+epsilon)) Operations by Binary Isolation},
+ pdfauthor={Kazuki Matoya},pdfsubject={Algorithms and data structures},
+ pdfkeywords={weighted bipartite matching, assignment problem, deterministic isolation, strongly polynomial algorithms, Lean 4}]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}Binary isolation for weighted bipartite matching}
+\fancyhead[R]{\small\color{ink}Kazuki Matoya}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\arraystretch}{1.16}
+\setlist{nosep,leftmargin=1.65em,topsep=4pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parskip}{1.2pt}
+\setlength{\parindent}{1.24em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathsf T}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\nn}[1]{\lVert #1\rVert_w}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ot}{\widetilde{O}}
+\newcommand{\bnd}{\mathcal B}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\thinspace #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\thinspace #1}}
+\newcommand{\repo}{https://github.com/tomabou/weighted_bipartite_matching_near_linear}
+\newcommand{\src}[2]{\href{\repo/blob/main/#1}{\code{#2}}}
+\newcommand{\PM}{\operatorname{PM}}
+\newcommand{\Opt}{\operatorname{Opt}}
+\newcommand{\Filter}{\mathsf{Filter}}
+\newcommand{\Ready}{\mathsf{Ready}}
+\newcommand{\titletext}{Strongly Polynomial Weighted Bipartite Matching\\[4pt]in \(O_\varepsilon(m^{1+\varepsilon})\) Operations by Binary Isolation}
+\title{\vspace{-3em}\Large\bfseries\color{ink}\titletext\par\vspace{-10pt}}
+\author{\large Kazuki Matoya}
+\date{\vspace{-8pt}\small
+  \href{\repo}{Lean 4\enspace\textperiodcentered\enspace
+    \texttt{github.com/tomabou/weighted\_bipartite\_matching\_near\_linear}}}
+\begin{document}
+\maketitle
+\vspace{-2.8em}
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+\input{intro}
+\input{model}
+\input{isolation}
+\input{filter}
+\input{time}
+\input{bits}
+\input{formal}
+\clearpage
+\input{references}
+\end{document}

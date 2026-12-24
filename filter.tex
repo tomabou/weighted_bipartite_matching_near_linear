@@ -1,0 +1,524 @@
+\section{A costed filter at arbitrary fixed depth}\label{sec:filter}
+
+\begin{theorem}[Filter]\label{thm:filter}
+Fix an integer \(k\ge 1\) and put
+\[
+ p=4k,\qquad H=16k,\qquad J=96k,\qquad D=HJ,\qquad
+ U=2^{5+\lfloor L/D\rfloor},\qquad e=D+2J+10H+20 .
+\]
+There is a deterministic test \(\mathsf{Ready}_k(L)\) costing
+\(\operatorname{poly}_k(L+2)\) operations that accepts every sufficiently
+large \(L\). On acceptance, a single program \(R_k(L,G)\) satisfies
+\eqref{eq:opt} and \eqref{eq:tight} for every feasible simple input
+with \(q\) vertices on each side and \(s+2q\le M=2^L\).
+For some integer \(a_k\), its cost, including initialization and output,
+is at most \((L+2)^{a_k}U^e\).
+For any fixed additional polynomial factor in \(L\), the \(p\)-th power
+of the resulting bound is at most \(M^{p+1}\) for all sufficiently large \(L\).
+\end{theorem}
+
+The two parameters \(H\) and \(J\) serve different purposes.
+Increasing the number \(H\) of dynamic levels makes rebuilding cheaper
+relative to \(M\). A deeper hierarchy also increases the loss in two
+approximate queries. Increasing \(J\) reduces the exponent paid for that
+loss. We will obtain the ratio
+\[
+ \frac{e}{D}=1+\frac{2}{H}+\frac{10}{J}+\frac{20}{D}.
+\]
+We use the local constructions of \cite{Matoya} and specify the
+parameters at which they are invoked. Its final time estimate
+\cite[Proposition~12]{Matoya} is for \(H=16\) and \(J=96\).
+The general statements used here are in the accompanying Lean development.
+We omit the common namespace prefix \code{WM}.
+
+\subsection{Demand, progress and the terminal price}
+
+Orient each edge from left to right. On the current edge set \(E\) let
+\((Bz)_{uv}=z_{L,u}-z_{R,v}\), and let \(b\) be \(+1\) on the left
+and \(-1\) on the right. Write \(c\) for the input costs. The algorithm
+maintains a scale \(t_e\) and a positive coefficient \(w_e\) for each live
+edge, both initially one. Write
+\[
+ g=b-B^{\mathsf T}w,\qquad
+ \|v\|_w=\sum_{e\in E}w_e|v_e|,\qquad V(z)=\|Bz\|_w .
+\]
+A perfect matching \(y\) gives \(g=B^{\mathsf T}(y-w)\), identifying
+a matching with its incidence vector. This representation is required
+only at query times.
+
+\paragraph{Starting without a matching.}
+The subgraph passed to a later call can lack every diagonal edge.
+The initialization in \cite[Section~7]{Matoya} uses a matching list to
+build \(b\). Supply the formal pairs \((i,i)\), \(0\le i<q\), for
+this scan alone. They give the correct functional since
+\(\sum_{i<q}(z_{L,i}-z_{R,i})=b^{\mathsf T}z\) for every \(z\).
+The scan subtracting \(B^{\mathsf T}\mathbf 1\) uses the actual graph.
+No formal pair is added to the live edge table. All endpoints of the formal
+pairs are legal by feasibility. The list costs at most \(130q+40\)
+operations to generate and \(q\le s\).
+The proof of \code{Near.seed\_initial} establishes exactly the gain
+invariant. The loop proof in \code{Engine.Ready.completeSeed} uses
+feasibility solely as an existential hypothesis.
+
+\paragraph{One iteration.}
+Put \(K=U^{2H+2}\). The test will ensure \(L\ge16\) and \(K\le M\).
+For every \(x,z\) the two queries must satisfy
+\begin{equation}\label{eq:f-queries}
+\begin{aligned}
+ h'&=c-B\pi,\qquad \|h'\|_w\le\Gamma\le K\|c-Bx\|_w,\\
+ g^{\mathsf T}d&\ge0,\qquad J_d>0,\qquad V(d)\le J_d,\qquad
+ J_d|g^{\mathsf T}z|\le K(g^{\mathsf T}d)V(z).
+\end{aligned}
+\end{equation}
+The program receives the scalars \(\Gamma,g^{\mathsf T}d,J_d\) and implicit representations of
+\(h'\) and \(Bd\). Let
+\[
+ \delta=(16K^2)^{-1},\qquad \tau=\delta/8,\qquad
+ \eta=\delta/64,\qquad A(t)=\max\{1/4,t\}.
+\]
+At each query we require
+\begin{equation}\label{eq:f-coeff}
+ u_e=1/A(t_e),\qquad |u_e-w_e|\le\tau w_e,\qquad
+ M^{-4}/2\le w_e\le5.
+\end{equation}
+If \(\Gamma=0\), return \(E\). Otherwise add to the scales
+\[
+ \Delta=\begin{cases}
+ -\eta Bd/J_d & \text{if } g^{\mathsf T}d\ge\delta J_d,\\
+ \eta h'/\Gamma & \text{otherwise}.
+ \end{cases}
+\]
+For each edge reported by the procedure below, delete it if its new
+scale exceeds \(M^4\). Otherwise reset its coefficient to
+\(M^{-30}\lfloor M^{30}/A(t_e)\rfloor\). All unreported coefficients
+stay fixed. Update \(g\) at the affected endpoints before querying again.
+
+\paragraph{Why the answer is exact.}
+We recall the progress argument of \cite[Lemmas~2--3 and Proposition~4]{Matoya}
+to make explicit the role of feasibility. Fix any initial optimum \(x^*\).
+The elementary procedure of Section~\ref{sec:time} gives a price \(\pi^*\) with \(r^*=c-B\pi^*\ge0\) tight on
+every optimum. Until \(x^*\) loses an edge,
+\(\|\Delta\|_w\le\eta\) and
+\((u-x^*)^{\mathsf T}\Delta\ge7\eta\delta/8\).
+Indeed, in the first branch \(B^{\mathsf T}x^*=b\) gives the lower
+bound \(\eta(\delta-\tau)\). In the second, put
+\(z=\pi^*-\pi\), \(S=\|r^*\|_w\) on the live edges and \(\lambda=K\delta\).
+Then \(h'=r^*+Bz\), \(\Gamma\le KS\), and
+\[
+ (w-x^*)^{\mathsf T}h'
+ = S-g^{\mathsf T}z
+ \ge (1-\lambda)S-\lambda\Gamma
+ \ge ((1-\lambda)/K-\lambda)\Gamma .
+\]
+Replacing \(w\) by \(u\) costs at most \(\tau\Gamma\), as required.
+
+Freeze each deleted scale at its last value. With \(E_{\rm in}\) the
+initial edge set, use the potential
+\[
+ f(t)=\log A(t)+(t-A(t))/A(t),\qquad
+ \Phi=\sum_{e\in E_{\rm in}}\big(f(t_e)-x_e^* t_e\big).
+\]
+For \(|v|\le A(t)/2\), the tangent to the logarithm at \(A(t+v)\)
+majorizes \(f\) and gives
+\(f(t+v)\ge f(t)+v/A(t+v)\). Using
+\(|A(t+v)-A(t)|\le |v|\) and \(A(t+v)\ge A(t)/2\) gives
+\(f(t+v)\ge f(t)+v/A(t)-2(v/A(t))^2\).
+Since \(\sum_e u_e|\Delta_e|\le2\eta\), summing and bounding the
+sum of squares by the square of the sum gives an increase of at least
+\(7\eta\delta/8-8\eta^2\ge\eta\delta/2\). The logarithm occurs only
+in the proof. By \eqref{eq:f-coeff} each live scale before an update is
+at most \(3M^4\) and changes by at most \(2M^4\eta\).
+Thus \(f(t_e)\le7L\) throughout. Also \(f(t)-t\le-1\) by the tangent at
+one. If an edge of \(x^*\) first reached \(M^2\), then
+\(\Phi\le 7ML-M^2<-M\), contradicting \(\Phi\ge-q\).
+This argument applies to each optimum on the same execution, so all
+survive. In particular a perfect matching exists at every query.
+
+After \(j\) updates we have \(-q+j\eta\delta/2\le7ML\). Consequently
+\begin{equation}\label{eq:f-budget}
+ B_s=1+2^{15}K^4 M(1+7L)
+\end{equation}
+queries suffice, including the terminating one.
+At termination positivity of all \(w_e\) forces \(c=B\pi\) on
+\emph{every} live edge, even an edge belonging to no perfect matching.
+This proves \eqref{eq:tight} without extracting a price vector
+(\code{BinaryNear.exit} and \code{BinaryNear.engine}).
+Every surviving perfect matching has cost \(b^{\mathsf T}\pi\).
+Since an initial optimum survives, this also proves \eqref{eq:opt}.
+
+\subsection{Local routines and the numerical test}
+
+The next estimates have two roles. They bound the actual work on
+accepted inputs and show that a computable size test eventually
+accepts. The latter argument uses upper bounds defined arithmetically
+even for sizes at which we will never build the structure.
+
+For a nonnegative allowance write \(f\in\mathcal B_j\) if for some
+integer \(a\ge0\) and every \(L\),
+\(f(L)\le(L+2)^a U^j\). Call \(j\) a degree bound.
+Finite sums take the maximum degree, products add degrees, and integer
+division by \(U^i\) lowers a degree \(j\ge i\) to \(j-i\).
+Here \(k\) is fixed, so all polynomials in \(L\) with nonnegative coefficients and
+degrees depending on \(k\) belong to \(\mathcal B_0\).
+The inequalities \(M<U^D\le 2^{5D}M\) give \(M\in\mathcal B_D\).
+
+The root has edge limit \(m_1=M\) and index length \(n_b=128L\).
+Set \(h=14D+1\), \(b_1=4h+1\), \(F=b_1^H\), and use a common
+index length \(w_b=4^{H+1}128L+3\) for the connections between stages.
+With \(r+1\) levels remaining, take
+\[
+ \ell=\ell_r=U^{Jr},\qquad N=3m_1+\ell+1 .
+\]
+One period permits \(\ell\) insertions or deletions in total.
+Each insertion creates a new version. Point changes of \(g\) consume
+no part of that budget. The bound \(N\) includes the initial endpoints,
+one spare vertex and room for insertions.
+
+\paragraph{Local results used from the predecessor.}
+Here are the precise inputs to the recurrence. We use the
+parameterized versions of \cite[Lemmas~6--7, Propositions~8--9 and
+Section~6]{Matoya}, with \(5D\le L\), \(n_b\ge128L\),
+\(1\le\ell\le N\le M^2\), positive capacities at least \(M^{-5}\)
+and total capacity at most \(M^3\).
+An inner graph may be nonbipartite. Here and below the capacity
+of edge \(e\) is its current coefficient \(w_e\). The exception set
+\(F_0\) in this local construction is unrelated to the forest in
+Section~\ref{sec:isolation}.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On the period's initial edges \(E_0\) put
+\(D_S(x)=\sum_{e\in E_0\setminus S}w_e|c_e-(Bx)_e|\).
+A single price \(\pi_0\) and exception set \(F_0\) satisfy
+\[
+ R_0=D_{F_0}(\pi_0)\le A_0D_S(x)
+ \quad (|S|\le\ell,\ \text{all }x),\qquad
+ |F_0|\le I=(2A_*+a_*)\ell ,
+\]
+where \(A_*\) is the simultaneous truncation loss,
+\(a_*=3(1+16L)A_*\), and \(A_0=2a_*\).
+The cost is at most \(\lfloor f_0N^2/\ell\rfloor\),
+with \(A_*\in\mathcal B_1\) and \(f_0\in\mathcal B_8\)
+(\code{Sizing.robust}, \code{Growth.loss}, \code{Growth.fee}).
+Taking \(S\) to be the deleted initial versions shows
+\(R_0\le A_0\|c-Bx\|_w\) throughout the period.
+\item The surviving edges of \(E_0\setminus F_0\) are ordinary.
+Under their deletions the algorithm maintains a refining tree of height
+\(h\). If \(a_X\) is the ordinary cut capacity of a nonroot node \(X\),
+every leaf vector \(z\) extends to values \(y\) on the tree satisfying
+\[
+ \sum_{X\ne o} a_X|y_X-y_{\mathrm{par}(X)}|
+ \le \chi V_{\rm ord}(z).
+\]
+Here \(o\) is the root and \(V_{\rm ord}\) restricts variation to
+ordinary edges. The loss \(\chi\) has degree one.
+With local tables and initial credit included, the opening charge
+\(Y\) is at most \(\operatorname{poly}_k(L+2)U^4N\) and the local
+change charge \(X_0\) belongs to \(\mathcal B_1\).
+These are \code{Canopy.launchCost} and \code{Canopy.assembleCost},
+using \code{Ruler.open\_tree}, \code{Ruler.Valid.remove},
+\code{Ruler.Valid.result}, \code{Growth.towerLoss},
+\code{Growth.launch} and \code{Growth.assemble}.
+\end{enumerate}
+
+The static depths in these results depend on \(D\). To check the
+specialization, the routing and repair depth is \(8D\) with logarithmic
+size \(8L\), so \(2^{8L}<U^{8D}\). The unit instances for the protected
+price have size at most \(N+N^2/\ell\le M^5\), and \(U^{5D}>M^5\)
+suffices for the \(5D\) contractions. For the weighted tree
+\(U^{14D}>(2U+1)M^{10}\) when \(U\le M\). At each layer the partition
+bound of \cite[Proposition~9(b)]{Matoya} charges at most
+\(\operatorname{poly}_k(L+2)UN\) units at rate
+\(\operatorname{poly}_k(L+2)U^3\), giving the fourth power in \(Y\).
+Both loss recurrences have an additive term of degree one and
+multiply the previous loss by \(2+\lfloor C/U\rfloor\) with
+\(C\in\mathcal B_1\). Thus any fixed number of these layers still gives
+degree one. The formal hypotheses for these substitutions are
+\code{Sizing.Range} and \code{Ruler.Wide}. This is where the
+parameterized local results are needed, since Section~6 of
+\cite{Matoya} displays the particular choice \(D=1536\).
+
+\paragraph{Child, loss and capacity.}
+All live edges other than ordinary ones are exceptional.
+Mark their endpoints permanently within the period. For each nonroot
+node \(X\) containing a mark, the algorithm saves a set \(\widehat X\)
+and capacity \(t_X\) satisfying
+\[
+ X\subseteq\widehat X,\qquad
+ X\cap Z=\widehat X\cap Z,\qquad
+ w(\partial_{\rm ord}\widehat X)\le t_X\le2a_X ,
+\]
+where \(Z\) is the set of marks. Use the empty set and zero for an
+unmarked node. New vertices outside the initial tree are singleton
+leaves of zero ordinary degree. The child receives the exceptional
+edges with costs \(c_e-(B\pi_0)_e\), and zero-cost edges from
+marked nodes to parents with positive saved capacity. Its edge limit
+and index length are
+\[
+ m'_1=(2h+1)(I+\ell),\qquad n'_b=4n_b .
+\]
+Indeed, each exceptional version needs at most two paths of length
+\(h\) in addition to its own edge. At one height \(\sum_X a_X\) counts
+each crossing edge twice. Thus the total capacity grows by a factor
+at most \(4h+1=b_1\) per level. A positive saved capacity was the
+capacity of a nonempty cut when saved, preserving the lower bound.
+
+For clarity, the lift is
+\(\mathcal L y=y_o\mathbf 1+
+\sum_{X\ne o}(y_X-y_{\mathrm{par}(X)})\mathbf 1_{\widehat X}\).
+On marked leaves the sum telescopes. On ordinary edges, the weighted
+absolute column sums of the map from child differences to
+\(B\mathcal L y\) are bounded by \(t_X\), even before cancellation.
+This gives the child gain \(\mathcal L^{\mathsf T}g\) an incidence
+representation whenever \(g\) has one. The price query lifts the child
+price and adds \(\pi_0\), using \(\Gamma=R_0+\Gamma'\). The direction query compares the lifted
+direction to the local directions
+\(\mathbf 1_X-\mathbf 1_{\widehat X}\) with denominators \(a_X+t_X\).
+Compare absolute gains per unit denominator, ignoring zero denominators
+whose gains vanish by representability. Orient the winner to have
+nonnegative gain, using \(d=0,J_d=1\) when all gains vanish.
+A binary dictionary maintains the best local ratio.
+By \cite[Lemma~5]{Matoya}, a common loss \(K'\) for the child gives
+the parent loss
+\begin{equation}\label{eq:f-loss}
+ A_0+3\chi+K'\big(1+2\chi(1+A_0)\big).
+\end{equation}
+At the bottom the loss is \(m_1\). The spanning forest greedily joins components in
+nonincreasing order of capacity, fitting costs exactly on forest edges.
+Every edge of a fundamental path has at least the capacity of its
+chord. Thus each weighted residual around a fundamental cycle is
+bounded by the total weighted residual of any fit. Summing gives
+the price bound. For a direction, decompose the leaf values into
+a constant on each component and differences across fundamental
+cuts. The gain of every component constant is zero. Each fundamental
+cut has capacity at most \(m_1\) times that of its tree edge, giving
+the same factor for the best cut ratio.
+ The formulas for \(A_*\) and \(\chi\)
+used in this computation are \code{Sizing.loss} and \code{Ruler.loss}
+at \((D,n_b,L)\).
+
+\paragraph{Test.}
+Reject immediately if \(5D>L\). Descend the size recurrence, checking
+\(N\le M^2\) at every internal level, and compute the loss on the way
+back. Require in addition \(5F\le M\), \(K\le M\) and root loss at
+most \(K\). This tests numbers only, before the graph routines run.
+The capacity at any level is then at most \(5FM\le M^2\).
+Root edge keys \(qu+v\) are below \(2^{2L}\). The bound
+\(2h\,2^{n_b}+1<2^{2n_b}\) leaves room for height and type tags in the
+child indices, and \(w_b\ge4^{r+1}n_b+3\) with \(r\) levels remaining.
+These checks give the local hypotheses at every level
+(\code{Gate.verified}, \code{Near.safe}).
+The test costs at most
+\[
+ (H+1)\big(800000(D+1)^2+1000(L+JH+10)\big)
+ +4000(D+L+b_1+H+1)
+\]
+by \code{Near.P.test\_time}. In particular, no trial run on the graph
+is hidden in the test.
+
+\subsection{The cost of a stage}
+
+Rebuilding costs are amortized over edge edits. This alone would be
+insufficient if every local step also triggered an edge edit at the
+next level. The following accounting separates the frequent changes
+of vertex gain from the less frequent changes of edges.
+
+Let \((S,Z_0,E_1,G_1,Q)\) denote the five charges for initialization,
+clearing, an edge edit, a point change of the gain and a query,
+respectively. A stage that changes state writes a prefix \(u\) to a
+list of connection changes. With nonnegative credit \(v\), the contract
+for an edit or gain change is
+\[
+ \text{elapsed operations}+|u|+v_{\rm new}
+ \le v_{\rm old}+\text{charge}.
+\]
+Initialization buys the initial credit. Clearing pays for all its writes,
+and \(Q\) bounds query time plus outgoing message length.
+Only the new prefix is replayed. The statements are \code{Stage.Done},
+\code{Stage.Wiped} and \code{Stage.Answer} in \code{Stage.Spec}.
+
+\begin{lemma}\label{lem:f-stage}
+With \(r\) levels remaining the following degree bounds hold for
+the allowances at every \(L\).
+\begin{center}
+\begin{tabular}{@{}lc@{\hspace{2em}}lc@{}}
+\toprule
+Quantity & Degree & Quantity & Degree\\
+\midrule
+Edge limit and \(Z_0\) & \(Jr+1\) & Common loss & \(2r+1\)\\
+\(S\) & \(Jr+J+12+2r\) & \(E_1\) & \(2J+12+2r\)\\
+\(G_1\) & \(r\) & \(Q\) & \(3\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+On acceptance the charges satisfy the stage contract and the root
+answers \eqref{eq:f-queries}.
+\end{lemma}
+
+\begin{proof}
+We give the recurrence behind \cite[Lemma~11]{Matoya} to distinguish
+the two depths in its application. Descending from the root, the edge
+limit has the claimed degree since \(M<U^D\) and
+\(I+\ell_r\in\mathcal B_{Jr+1}\). For all other columns work upwards.
+At the bottom, the charges from \code{Stage.Bottom.spec} are
+\[
+ \big(20,\ 5,\ 120(m_1+1),\ 700(n_b+1),\
+        53000(n_b+1)(m_1+1)^3\big).
+\]
+The cubic term pays for a maximum-capacity spanning forest and tests
+of its fundamental cuts, including dictionary access and output
+\cite[Section~4]{Matoya}. Isolates have zero gain at query times.
+The edge limit now has degree one, proving the base case.
+
+Consider a parent with \(r+1\) levels remaining.
+Use primes for the child's charges and put
+\(\bar E'=E_1'+20\), \(\bar G'=G_1'+20\) for list processing.
+The following quantities are the allowances in
+\code{Epoch.Plan}. Write \(S_*\) for opening a period, \(E_*\) for
+the direct edit charge before rebuilding and \(G_*\) for the local
+gain charge.
+\begin{align*}
+ C&=10^6(n_b+h+1)^2,\qquad C'=C(\bar G'+1),\\
+ B_*&=h\big(2(10L+2)+1\big)(n_b+1),\\
+ G_*&=C'(X_0+1)+C,\qquad E_*=3G_*+(4B_*+1)\bar E',\\
+ S_*&=\lfloor f_0 N^2/\ell\rfloor+C'(Y+4N+10)+S'
+                 +(E_*+100)I+500,\\
+ Z_0&=4000(n_b+1)(N+I+\ell+1)+Z'_0 .
+\end{align*}
+
+The different multipliers on \(\bar G'\) and \(\bar E'\) are essential.
+Local work includes moving vertices during splits and updating saved
+gain sums. Only changes of marked paths and saved cuts need extra
+child edge edits. At each height the larger part keeps its name, so a
+mark moves to a newly named part at most \(n_b\) times. Between changes
+of marks or their parts, replacing a saved capacity when
+\(2a_X<t_X\) more than halves it. Positive capacities are in
+\([M^{-5},M^5]\), permitting at most \(10L+1\) such decreases including
+a final drop to zero. The two credit inequalities of
+\code{Canopy.Changed} charge local work to \(X_0\) and the smaller list
+of child changes to \(B_*\) per new mark. Two endpoints and a removal
+and insertion give the factor four. The exceptional edge itself needs
+one further edit. The \(I\) initial exceptions are charged at opening.
+
+The remaining recurrence is
+\begin{align*}
+ R_*&=1+\left\lfloor(S_*+2Z_0+10000)/\ell\right\rfloor,\\
+ S&=S_*+1000,\quad E_1=E_*+R_*+1000,\quad G_1=G_*+1000,\\
+ Q&=Q'+4000(n_b+h+1).
+\end{align*}
+A completed period's \(\ell R_*\) covers its successor, and unused
+credit can be discarded. These inequalities hold for actual operations,
+including changes between periods, by \code{Roll.spec} applied to the
+child contract. Induction gives \code{Chain.spec}.
+
+To check the degrees, put \(z=J(r+1)+1\). Both \(N\) and \(Z_0\)
+have degree at most \(z\), and \eqref{eq:f-loss} increases the loss
+degree by at most two. The protected price costs degree
+\(8+2z-Jr=Jr+2J+10\). The tree part of opening costs at most \(z+4+r\).
+The degrees of \(G_*,E_*\) are bounded by \(r+1,2J+12+2r\), respectively.
+Multiplying the latter charge by \(I\) gives degree at most
+\[
+ 2J+12+2r+Jr+1\le J(r+1)+J+12+2(r+1).
+\]
+This also covers \(S'\) and all other opening terms. Subtracting \(Jr\)
+for the division by \(\ell\) gives precisely \(2J+12+2(r+1)\) for
+the rebuild charge. The query adds only a term of degree zero.
+This proves the table (\code{Growth.fees}, \code{Growth.lossBound}).
+The numerical test now gives the last assertion.
+\end{proof}
+
+\subsection{Reports and total cost}
+
+A nonzero update may change every scale. The representation in
+\cite[Section~7 and Lemma~10]{Matoya} processes it by messages.
+Each edge row uses at most \(b_1=4h+1\) inputs at a level, since each
+endpoint has a current and a saved part at each height, with one
+extra position for the exceptional case. Choosing one position at
+each level gives a forest. The \(F=b_1^H\) forests decompose the
+contribution to edge \(e\) into pairs \((x_{ei},a_{ei})\) with
+\[
+ \sum_i x_{ei}=\Delta_e,\qquad |x_{ei}|\le a_{ei},\qquad
+ \sum_e w_e\sum_i a_{ei}\le\eta .
+\]
+Indeed the lift bounds absolute contributions before cancellation,
+and the multiplier in either branch normalizes their weighted sum.
+The identities are \code{Root.Transfers.pulse}
+and \code{Forest.message\_total}.
+
+Accumulate both coordinates from the last reset. If \(A_{ei}\) is the
+accumulated second coordinate, report \(e\) once whenever some
+\(Fw_eA_{ei}\ge\eta\). To implement this comparison, a link with
+multiplier \(v\ne0\) reads the parent's pair \((x,a)\) as
+\((vx+b',|v|a+c')\). Upon changing the link, choose the two offsets to
+preserve the old reading. A test \(a_{\rm child}+\theta\ge0\) passes up
+with threshold \((c'+\theta)/|v|\). A binary dictionary at each parent
+stores the maximum threshold and a witness. Starting at leaves with
+\(-\eta/(Fw_e)\) permits enumeration by removing each witness from all
+forests in a temporary copy, with one final unsuccessful test.
+Only affected ancestor paths change.
+
+At a reset, bisection of \([0,8]\) for \(3+30L\) steps implements the
+rounding, in at most \(92(3+30L)+24\) operations
+(\code{Round.P.grid\_time}). On a surviving edge this gives
+\(|w_eA(t_e)-1|\le M^{-26}\le\eta\) and the range in \eqref{eq:f-coeff}.
+An unreported edge has weighted displacement since reset below
+\(\eta\). Since \(A\) is 1-Lipschitz, the relative error is bounded by
+\(2\eta/(1-2\eta)\le\tau\). Each report removes at least \(\eta/F\)
+from \(\sum_e w_e\sum_i A_{ei}\) before any coefficient change.
+The sum starts at zero and increases by at most \(\eta\) per update,
+so \(j\) updates yield at most \(Fj\) reports.
+
+\begin{proof}[Proof of Theorem~\ref{thm:filter}]
+The query contract and reporting bounds establish the hypotheses of
+the progress argument. It remains to check eventual acceptance and
+the full operation count.
+
+At the root Lemma~\ref{lem:f-stage} gives loss degree \(2H+1\).
+Since \(U\) eventually dominates every fixed polynomial in \(L\),
+this loss is eventually at most \(K\). Also \(2H+2<D\) gives
+\(K\le M\) eventually. Every internal \(N\) has degree at most
+\(D+1<2D\), so \(N\le M^2\) eventually by \(U^D\le2^{5D}M\).
+There are only \(H\) levels, and \(5D,5F\) are fixed.
+This proves eventual acceptance (\code{Near.passes\_eventually}).
+
+Each connection change, message, reset or report search costs at most
+\[
+ W=6000(H+1)(w_b+b_1+1)(F+1)+111\in\mathcal B_0
+\]
+by the operation bounds in \code{Forest/Times.lean} and
+\code{Engine.Size.cost}. Multiplying
+the stage credit inequalities by \(W\) pays for the emitted lists
+and their processing. Use the root charges and put
+\begin{align*}
+ I_0&=WS+(W+5000(n_b+w_b+1))(M+1),\\
+ R_b&=5W+1400w_b+3000L+5000,\qquad Q_0=WQ+R_b+100W+3000,\\
+ R_1&=R_b+W\big(2(E_1+20)+4(G_1+20)\big)+800,\\
+ T_f&=(151w_b+250)M+100 .
+\end{align*}
+A report deletes an old version and may insert one new version,
+requiring at most four endpoint gain changes. The final collection
+scans the input list once. Thus \code{Engine.Size.total} charges at most
+\[
+ I_0+(Q_0+40)B_s+R_1 F B_s+T_f+1000 .
+\]
+Setup, including the formal pairs and conversions of \(K,M,F\) by
+repeated addition, costs degree at most \(D\)
+(\code{Near.P.run\_time}, \code{Near.P.seed\_time}).
+Initialization costs degree \(D+J+12+2H\), each query degree three
+and each report degree \(2J+12+2H\).
+By \eqref{eq:f-budget}, the largest degree is
+\[
+ (D+8H+8)+(2J+12+2H)=e .
+\]
+The formal bounds are
+\code{BinaryNear.P.certified} and \code{Near.normal\_bound}.
+
+Finally, absorb any fixed polynomial overhead by increasing \(a_k\)
+to \(a\). For all sufficiently large \(L\),
+\((L+2)^a2^{5e}\le2^{\lfloor L/D\rfloor}\), hence the bound is at most
+\(2^{(e+1)\lfloor L/D\rfloor}\). The identity
+\[
+ (p+1)D-p(e+1)=4k(32k-21)>0
+\]
+gives the claimed \(p\)-th power comparison.
+\end{proof}
+
